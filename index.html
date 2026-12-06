@@ -494,7 +494,7 @@ function mobHTML(){
   var tri=S.view==="tri";if(!tri&&S.week<MOB_FROM)return "";
   var items=mobItems(),done=items.filter(function(x){return S.mob[K()+":mob:"+x.i];}).length,
       mins=items.reduce(function(a,x){return a+x.m[4];},0),open=S.mobOpen!==false,sec="";
-  var h='<div class="day mob"><div class="mobhead"><div><div class="dhead" style="margin:0">'+(tri?dispDay(curN(),"Sun")+" · optional":((!moveMap(S.week)&&ovr(S.week).mobLabel)||mobDay(S.week)))+' · Mobility</div>'+
+  var h='<div class="day mob"><div class="mobhead"><div><div class="dhead" style="margin:0">'+(tri?dispDay(curN(),triMobDay(S.tweek)):((!moveMap(S.week)&&ovr(S.week).mobLabel)||mobDay(S.week)))+' · Mobility</div>'+
     '<div class="rspec">~'+mins+' min · hips, hamstrings, calves</div><div class="accstart">kit: yoga mat · foam roller · ball · a wall</div></div>'+
     '<div class="rt" style="color:var(--green)">'+done+'<small>/'+items.length+'</small></div></div>'+
     '<div class="bar"><div style="width:'+Math.round(done/items.length*100)+'%"></div></div>'+
@@ -636,26 +636,31 @@ const TRI_SCHED=[
  ["Tue","Run","walk-run to start","runq","var(--sky)"],
  ["Wed","Gym B","strength, knee-friendly","lift2","var(--amber)"],
  ["Thu","Swim","the week's swim","swimB","var(--sky)"],
- ["Fri","CrossFit","optional, class","cf","var(--amber)"],
+ ["Fri","CrossFit","class","cf","var(--amber)"],
  ["Sat","Long ride","the big bike session","brick","var(--green)"],
  ["Sun","Run","easy","long","var(--green)"]];
 // The CrossFit day holds a class until the pass runs out (week 10). Choosing Bike only changes that one week,
 // so every class still gets used. (A "lift" left over from the old Tuesday gym/CrossFit switch is ignored.)
 function triWed(n){if(n>CF_LAST)return "bike";var c=S.tue&&S.tue[n];return c==="bike"?"bike":"cf";}
+// Mobility is a required session every week: Sunday, or the CrossFit day in a week you skip the class.
+// Race week has it on Wednesday (a rest day), light.
+function triMobDay(n){if(n===TRI_WEEKS.length)return "Wed";return (n<=CF_LAST&&triWed(n)!=="cf")?tday(n,"bike"):"Sun";}
 function triSched(n){var w=TRI_WEEKS[n-1],last=n===TRI_WEEKS.length;return TRI_SCHED.map(function(s){
   var d=s[0],k=s[3];
-  if(k==="lift2"&&last)return [d,"Rest","race week",null,"var(--ink4)"];
+  if(k==="lift2"&&last)return [d,"Mobility","light, race week","mob","var(--green)"];
   if(k==="lift"&&last)return [d,"Gym A — light","race week",k,"var(--amber)"];
   if(k==="runq"&&w.runq.ride)return [d,"Ride","no running yet — knee","ride","var(--green)"];
   if(k==="runq"&&n>=9)return [d,"Run",w.runq.s,"runq","var(--sky)"];
-  if(k==="cf"&&triWed(n)!=="cf")return [d,"Bike",w.bike.s.replace(/, if you skip CrossFit$/,""),"bike","var(--green)"];
+  if(k==="cf"&&n<=CF_LAST&&triWed(n)!=="cf")return [d,"Mobility","~40 min, instead of CrossFit","mob","var(--green)"];
+  if(k==="cf"&&triWed(n)!=="cf")return [d,"Bike",w.bike.s,"bike","var(--green)"];
   if(k==="swimB"&&w.swimB.open)return [d,"Swim · open water","with a buddy","swimB","var(--sky)"];
   if(k==="brick"&&last)return [d,"Rest","pack the bag, check the bike",null,"var(--ink4)"];
   if(k==="brick"&&w.brick.title)return [d,w.brick.title,w.brick.s,"brick",w.brick.title==="Race rehearsal"?"var(--red)":"var(--green)"];
   if(k==="brick")return [d,"Long ride + run",w.brick.s,"brick","var(--green)"];
   if(k==="long"&&last)return [d,"RACE — MetaSprint XL","1.5 / 40 / 10","long","var(--red)"];
-  if(k==="long"&&!w.long)return [d,"Rest","or mobility",null,"var(--ink4)"];
-  if(k==="long")return [d,"Run",w.long.s,"long","var(--green)"];
+  var mobSun=triMobDay(n)==="Sun";
+  if(k==="long"&&!w.long)return mobSun?[d,"Mobility","~40 min","mob","var(--green)"]:[d,"Rest","mobility moved to "+tday(n,"bike"),null,"var(--ink4)"];
+  if(k==="long")return [d,mobSun?"Run + mobility":"Run",w.long.s,"long","var(--green)"];
   return s;}).map(function(r,i,rows){
     // weeks 3–4: Tuesday and Friday swap sessions
     if(CF_TUE.indexOf(n)<0||(i!==1&&i!==4))return r;var o=rows[i===1?4:1];
@@ -1314,11 +1319,13 @@ function triSessionText(){var n=S.tweek,tn="t"+n,w=TRI_WEEKS[n-1],last=n===TRI_W
   out+="\n"+Math.max(daysToTri(),0)+" days to the "+TRI.name+" (XL)\n"+w.note+"\n\nSESSIONS";
   out+=w.runq.ride?triSessLine(tn,"ride",dispDay(tn,tday(n,"runq"))+" · Ride",w.runq,"km"):triSessLine(tn,"runq",dispDay(tn,tday(n,"runq"))+" · Run",w.runq,"km");
   if(triWed(n)==="cf"){var c=S.runs[tn+":cf"]||{},cb=[c.min?c.min+" min":"",c.note||""].filter(Boolean);
-    out+="\n  "+dispDay(tn,tday(n,"bike"))+" · CrossFit class (optional)"+(cb.length?" · logged "+cb.join(" / "):"");}
-  else out+=triSessLine(tn,"bike",dispDay(tn,tday(n,"bike"))+" · Bike",w.bike,"km");
+    out+="\n  "+dispDay(tn,tday(n,"bike"))+" · CrossFit class"+(cb.length?" · logged "+cb.join(" / "):"");}
+  else if(n>CF_LAST)out+=triSessLine(tn,"bike",dispDay(tn,tday(n,"bike"))+" · Bike",w.bike,"km");
   out+=triSessLine(tn,"swimB",dispDay(tn,TD.swimB)+" · Swim",w.swimB,"m");
   if(w.brick)out+=triSessLine(tn,"brick",dispDay(tn,TD.brick)+" · "+(w.brick.title||"Long ride + run"),w.brick,"km");
   if(w.long)out+=triSessLine(tn,"long",dispDay(tn,TD.long)+" · Run",w.long,"km");
+  var mi=mobItems(),md=mi.filter(function(x){return S.mob[K()+":mob:"+x.i];}).length;
+  out+="\n  "+dispDay(tn,triMobDay(n))+" · Mobility — ~"+mi.reduce(function(a,x){return a+x.m[4];},0)+" min, routine in the app · "+md+"/"+mi.length+" done";
   if(last)out+="\n  "+dispDay(tn,"Sun")+" · RACE — "+TRI.name+" XL";
   out+=triGymText(n,"A");if(!last)out+=triGymText(n,"B");
   if(n<=8)out+="\n\nKNEE RULES\n  "+KNEE_RULES.join("\n  ");
@@ -1343,17 +1350,17 @@ function cfCountHTML(n){var used=0,left=0,today=dOnly(new Date());
     var d=triStart(k);d.setDate(d.getDate()+DAYS7.indexOf(tday(k,"bike")));if(d>=today&&triWed(k)==="cf")left++;}
   var need=CF_TOTAL-used,short=need-left;
   return '<div class="rnote"><b>CrossFit pass: '+used+' of '+CF_TOTAL+' used</b>'+(need>0?' · '+left+' class'+(left===1?'':'es')+' still planned before 18 Feb':' · all done')+
-    (short>0?'. <b>'+short+' short</b> — add a class on a ride day, or swap a Friday ride back to CrossFit.':'')+'</div>';}
+    (short>0?'. <b>'+short+' short</b> — add a class on a ride day, or switch a skipped week back to CrossFit.':'')+'</div>';}
 function triWedHTML(){var n=S.tweek,tn="t"+n,w=TRI_WEEKS[n-1],day=dispDay(tn,tday(n,"bike"));
   if(n>CF_LAST)return triCard("bike",tday(n,"bike"),"Bike",w.bike,"km");
   var c=triWed(n);
   var sel='<div class="frisel"><span class="hint">'+day+' · your choice</span>'+
     '<button class="arrbtn'+(c==="cf"?' on':'')+'" data-tue="cf">CrossFit</button>'+
-    '<button class="arrbtn'+(c==="bike"?' on':'')+'" data-tue="bike">Bike</button></div>';
+    '<button class="arrbtn'+(c==="bike"?' on':'')+'" data-tue="bike">Skip → mobility</button></div>';
   sel+=cfCountHTML(n);
-  if(c==="cf")return sel+minCard(tn+":cf",day+' · CrossFit','class · optional','','',
+  if(c==="cf")return sel+minCard(tn+":cf",day+' · CrossFit','class','','',
     n<=4?"Knee: skip jumping, running, lunges and deep loaded squats for now. Upper body, rower, bike and core are all fine.":n<=8?"Knee: still no box jumps or running workouts. Everything else as it feels.":"",'',"WOD");
-  return sel+triCard("bike",tday(n,"bike"),"Bike",w.bike,"km");}
+  return sel;} // skipped: the mobility card sits on this day instead
 function triLiftHTML(day){var n=S.tweek,w=TRI_WEEKS[n-1],base=triAccBase(day);
   return '<div class="day"><div class="dhead">'+dispDay("t"+n,day==="A"?TD.lift:TD.lift2)+' · Gym '+day+'</div>'+
     '<div class="warm"><div class="warmh">Warm-up first</div>'+
@@ -1375,14 +1382,14 @@ function renderTri(){
     [TD.swimB,triCard("swimB",TD.swimB,w.swimB.open?"Swim · open water":"Swim",w.swimB,"m","key")]];
   if(!last)cards.push([TD.lift2,triLiftHTML("B")]);
   if(w.brick)cards.push([TD.brick,brickHTML(w)]);
-  if(w.long)cards.push([TD.long,triRunCard("long",TD.long,w)+(n<=8?mobHTML():"")]);
-  else if(!last)cards.push([TD.long,mobHTML()]);
+  if(w.long)cards.push([TD.long,triRunCard("long",TD.long,w)]);
+  cards.push([triMobDay(n),mobHTML()]);
   if(last)cards.push(["Sun",runHTML("race",dispDay(tn,"Sun"),"RACE — MetaSprint XL","1.5+40+10","km","XL triathlon","Log your finish time.","race",null,tn,"",howHTML("t-race",TRI_RACE_HOW))]);
   cards.sort(function(a,b){return DAYS7.indexOf(dispDay(tn,a[0]))-DAYS7.indexOf(dispDay(tn,b[0]));});
   document.getElementById("app").innerHTML=
   '<div class="eyebrow">Triathlon Block · MetaSprint XL</div>'+
   '<h1>The Tri</h1>'+
-  '<p class="lead">Four weeks off running for the knee, then back to it. Gym twice, ride twice, swim Thursday.</p>'+
+  '<p class="lead">Four weeks off running for the knee, then back to it. Gym twice, ride twice, swim Thursday, mobility every week.</p>'+
   '<div class="count"><div><div class="cdays">'+(d2r>0?d2r:0)+'</div><div class="clbl">'+(d2r>0?"days to go":d2r===0?"race day":"done")+'</div></div>'+
   '<div class="cright"><div class="crace">Sun 21 Mar · '+TRI.event+'</div><div class="cmeta">'+TRI.name+'</div><div class="cmeta">'+TRI.meta+'</div><div class="cmeta">'+TRI.tbc+'</div></div></div>'+
   rewardHTML()+
@@ -1414,7 +1421,9 @@ function renderTri(){
     '<h4>The bike is the priority</h4>'+
     '<p>The 40 km is the longest part of the race and has the cut-off, and riding is the kindest sport for the knee right now. Saturday\'s long ride builds to 2 h 30 with race-effort blocks; Tuesdays are easy rides until running returns. Keep the gears light and check your saddle height: a saddle that\'s too low is a common cause of knee pain on the bike.</p>'+
     '<h4>CrossFit</h4>'+
-    '<p>All 10 classes on your pass fit before it ends on 18 Feb: Fridays, except in the Christmas and New Year weeks, when the class moves to Tuesday (22 and 29 Dec) and the ride moves to the holiday. The last class is Fri 12 Feb. The CrossFit card counts how many you\'ve used and warns you if you fall behind. Until the knee is solid, skip the jumping, running and deep loaded squats; everything else is fine. On weeks you skip it, Friday is a bike session instead, and from week 11 Friday is an easy ride so your legs are fresh for Saturday.</p>'+
+    '<p>All 10 classes on your pass fit before it ends on 18 Feb: Fridays, except in the Christmas and New Year weeks, when the class moves to Tuesday (22 and 29 Dec) and the ride moves to the holiday. The last class is Fri 12 Feb. The CrossFit card counts how many you\'ve used and warns you if you fall behind. Until the knee is solid, skip the jumping, running and deep loaded squats; everything else is fine. If you skip a class, that week\'s mobility moves onto that day. From week 11 Friday is an easy ride, so your legs are fresh for Saturday.</p>'+
+    '<h4>Mobility, every week</h4>'+
+    '<p>Not optional: the ~40 min routine is on Sunday, or on the CrossFit day in a week you skip the class (Wednesday in race week). Stretching on its own doesn\'t prevent injuries, but the routine also has the strength work that does protect against strains (bridge walkouts, slow calf lowers, the groin squeeze), and range in the hips, hamstrings and calves matters for holding a position on the bike. Finishing every exercise ticks the day off for you.</p>'+
     '<h4>Easy most of the time</h4>'+
     '<p>About 80% of your training should be easy, with the hard work kept to a couple of sessions. In studies of endurance athletes, including recreational triathletes, that gives equal or better results than lots of moderately hard training.</p>'+
     '<h4>The run, and a backup plan</h4>'+
@@ -1558,7 +1567,10 @@ app.addEventListener("click",function(e){
   else if(b.dataset.sess){var k=K()+":"+b.dataset.sess;if(S.sessions[k])delete S.sessions[k];else S.sessions[k]=true;persist();render();}
   else if(b.dataset.mob){var mk=K()+":mob:"+b.dataset.mob;
     if(S.mob[mk])delete S.mob[mk];
-    else{S.mob[mk]=true;if(S.view!=="tri"&&mobItems().every(function(x){return S.mob[K()+":mob:"+x.i];})){var mt=ovr(S.week).mobTick;S.sessions[mt?BLOCK+mt[0]+":"+mt[1]:K()+":Mon"]=true;}} // finishing the routine ticks Monday
+    else{S.mob[mk]=true;
+      if(S.view==="tri"&&mobItems().every(function(x){return S.mob[K()+":mob:"+x.i];})){var md=triMobDay(S.tweek);
+        if(triSched(S.tweek).some(function(r){return r[0]===md&&r[3]==="mob";}))S.sessions[K()+":"+md]=true;}
+      if(S.view!=="tri"&&mobItems().every(function(x){return S.mob[K()+":mob:"+x.i];})){var mt=ovr(S.week).mobTick;S.sessions[mt?BLOCK+mt[0]+":"+mt[1]:K()+":Mon"]=true;}} // finishing the routine ticks Monday
     persist();render();}
   else if(b.dataset.act==="mobopen"){S.mobOpen=!(S.mobOpen!==false);persist();render();}
   else if(b.dataset.act==="copyweek"){copyText(S.view==="old"?oldSessionText():S.view==="tri"?triSessionText():sessionText(),b);}
