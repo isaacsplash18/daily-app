@@ -167,6 +167,10 @@
   .acctop{display:flex;justify-content:space-between}
   .accstart{font-family:var(--mono);font-size:10px;color:var(--ink4);margin-top:1px}
   .accnote{font-size:10px;color:var(--ink4);margin:4px 0 4px}
+  .infob{display:inline-block;width:18px;height:18px;margin-left:6px;padding:0;border:1px solid var(--ink4);border-radius:50%;background:none;
+    color:var(--ink3);font:italic 600 11px/16px Georgia,serif;text-align:center;vertical-align:1px;cursor:pointer}
+  .infob.on{border-color:var(--sky);color:var(--sky)}
+  .infot{font-size:12px;color:var(--ink2);margin-top:6px;line-height:1.45;border-left:2px solid var(--line);padding-left:8px}
   .acc ul{margin:6px 0 0;padding:0}
   .acc .p{font-family:var(--mono);color:var(--ink3)}
   .warm{border:1px solid var(--line);background:#0d0d0d;border-radius:9px;padding:10px 12px;margin-bottom:14px}
@@ -494,14 +498,15 @@ function mobHTML(){
     '<div class="rspec">~'+mins+' min · hips, hamstrings, calves</div><div class="accstart">kit: yoga mat · foam roller · ball · a wall</div></div>'+
     '<div class="rt" style="color:var(--green)">'+done+'<small>/'+items.length+'</small></div></div>'+
     '<div class="bar"><div style="width:'+Math.round(done/items.length*100)+'%"></div></div>'+
-    '<div class="rnote">Stretch to about 4–5 out of 10, never into pain. Breathe out into each hold, no bouncing. If an area is freshly strained, skip it this week.'+
-    (raceView()?' <b>Race week:</b> the bridge walkouts and slow calf lowers are dropped, so nothing leaves you sore before Sunday.':'')+'</div>'+
+    '<div class="rnote">Stretch to about 4–5 out of 10, never into pain.'+infoBtn("i-mob")+
+    infoText("i-mob",'Breathe out into each hold, no bouncing. If an area is freshly strained, skip it this week.'+
+    (raceView()?' <b>Race week:</b> the bridge walkouts and slow calf lowers are dropped, so nothing leaves you sore before Sunday.':''))+'</div>'+
     '<button class="copybtn" data-act="mobopen">'+(open?'Hide routine ▲':'Show routine ▼')+'</button>';
   if(open){h+='<div class="moblist">';items.forEach(function(x){var m=x.m,on=!!S.mob[K()+":mob:"+x.i];
       if(m[0]!==sec){sec=m[0];h+='<div class="lbl mobsec">'+esc(sec)+'</div>';}
       h+='<div class="mobrow'+(on?' done':'')+'"><button class="chk '+(on?'on':'')+'" data-mob="'+x.i+'" aria-label="Mark '+esc(m[1])+' done">'+(on?'✓':'')+'</button>'+
-        '<div class="mobtxt"><div class="mobtop"><span class="mobname">'+esc(m[1])+'</span><span class="p">'+esc(m[2])+'</span></div>'+
-        '<div class="mobcue">'+esc(m[3])+'</div></div></div>';});
+        '<div class="mobtxt"><div class="mobtop"><span class="mobname">'+esc(m[1])+infoBtn("i-mc"+x.i)+'</span><span class="p">'+esc(m[2])+'</span></div>'+
+        infoText("i-mc"+x.i,esc(m[3]))+'</div></div>';});
     h+='</div>';}
   return h+'</div>';}
 
@@ -1213,13 +1218,20 @@ function friHTML(){
   var sw=S.runs[S.week+":"+(isIndoor(S.week,"swim")?"cardio":"swim")]||{},cf=S.runs[S.week+":cf"]||{};
   // the main card is the choice; the other only shows if something is already logged in it
   return sel+(c==="cf"?cfHTML()+((sw.km||sw.t)?swimCard:""):swimCard+((cf.min||cf.note)?cfHTML():""));}
+// Explanations sit behind a small (i): tap to open, tap again to close (remembered in S.how).
+function infoBtn(id){return '<button class="infob'+(S.how[id]?' on':'')+'" data-how="'+id+'" aria-label="More info">i</button>';}
+function infoText(id,html){return S.how[id]?'<div class="infot">'+html+'</div>':'';}
+// A note keeps its first sentence on show; the rest (and any extra html) goes behind the (i).
+function shortNote(id,text,extra,style){var m=String(text).match(/^(.*?[.!?])\s+(.+)$/),head=m?m[1]:text,rest=m?esc(m[2]):"";
+  rest+=(extra||"");
+  return '<div class="rnote"'+(style?' style="'+style+'"':'')+'>'+esc(head)+(rest?infoBtn(id)+infoText(id,rest):'')+'</div>';}
 function runHTML(slot,day,title,target,unit,spec,note,cls,dl,wk,extra,how){
   dl=dl||"km";var key=(wk||S.week)+":"+slot,lg=S.runs[key]||{};
   return '<div class="run '+(cls||'')+'">'+
-    '<div class="rtop"><div><div class="rname">'+day+' · '+esc(title)+'</div>'+
+    '<div class="rtop"><div><div class="rname">'+day+' · '+esc(title)+(note?infoBtn("i-r-"+key):'')+'</div>'+
     (spec?'<div class="rspec">'+esc(spec)+'</div>':'')+'</div>'+
     '<div><div class="rt">'+target+'</div><div class="runit">'+unit+'</div></div></div>'+
-    (note?'<div class="rnote">'+esc(note)+'</div>':'')+(how||'')+
+    (note?infoText("i-r-"+key,esc(note)):'')+(how||'')+
     '<div class="logrow"><span class="setn">'+dl+'</span>'+
     '<input inputmode="decimal" placeholder="'+dl+'" data-run="'+key+'" data-f="km" value="'+(lg.km!=null?esc(lg.km):'')+'">'+
     '<span class="setn">time</span>'+
@@ -1230,10 +1242,10 @@ function mainHTML(m,trav){
   for(var si=0;si<lSets(w);si++){var st=wl[si]||{},isTop=!!(m.top&&si===0);
     var ph=isTop?(T?fmt(T):'kg'):(W?fmt(W):'kg'),reps=isTop?m.top:m.reps,lbl=isTop?'Top':'Set '+(m.top?si:si+1);
     rows+='<div class="logrow"><span class="setn">'+lbl+'</span><input inputmode="decimal" placeholder="'+ph+'" data-log="'+key+'" data-set="'+si+'" data-f="w" value="'+(st.w!=null?esc(st.w):'')+'"><span class="x">×</span><input inputmode="numeric" placeholder="'+reps+'" data-log="'+key+'" data-set="'+si+'" data-f="r" value="'+(st.r!=null?esc(st.r):'')+'"></div>';}
-  return '<div class="main"><div class="mtop"><div><div class="mname">'+m.name+'</div>'+
+  return '<div class="main"><div class="mtop"><div><div class="mname">'+m.name+(m.note?infoBtn("i-m-"+m.k):'')+'</div>'+
     '<div class="mspec">'+liftSpec(m)+'</div></div>'+
     '<div><div class="wt" id="wt-'+m.k+'">'+(B?fmt(B):'—')+'</div><div class="unit">'+(m.top?'kg top':'kg')+'</div></div></div>'+
-    (m.note?'<div class="mnote">'+esc(m.note)+'</div>':'')+
+    (m.note?infoText("i-m-"+m.k,esc(m.note)):'')+
     ((B&&!trav)?'<div class="ramp">Ramp: '+ramp(B).join("  →  ")+'  →  <b>work</b></div>':'')+
     (trav?'<div class="fallback"><b>Barbell if available.</b> Otherwise: '+esc(m.fallback)+'</div>':'')+
     rows+'</div>';
@@ -1242,8 +1254,9 @@ function accHTML(a,idx){
   var n=parseSets(a[1]),reps=parseReps(a[1]),key=K()+":acc:"+idx,wl=(S.logs[key]||{}).sets||[],rows="";
   for(var si=0;si<n;si++){var st=wl[si]||{};
     rows+='<div class="logrow"><span class="setn">Set '+(si+1)+'</span><input inputmode="decimal" placeholder="kg" data-log="'+key+'" data-set="'+si+'" data-f="w" value="'+(st.w!=null?esc(st.w):'')+'"><span class="x">×</span><input inputmode="numeric" placeholder="'+(reps||'reps')+'" data-log="'+key+'" data-set="'+si+'" data-f="r" value="'+(st.r!=null?esc(st.r):'')+'"></div>';}
-  return '<li><div class="acctop"><span>'+esc(a[0])+'</span><span class="p">'+esc(a[1])+'</span></div>'+
-    (a[2]?'<div class="accstart">start '+esc(a[2])+'</div>':"")+rows+'</li>';
+  var cue=a[2]?String(a[2]).split(" · "):[],id="i-a-"+(S.view==="tri"?"t":"")+idx;
+  return '<li><div class="acctop"><span>'+esc(a[0])+(cue.length>1?infoBtn(id):'')+'</span><span class="p">'+esc(a[1])+'</span></div>'+
+    (cue.length?'<div class="accstart">start '+esc(cue[0])+'</div>':"")+(cue.length>1?infoText(id,esc(cue.slice(1).join(". "))):"")+rows+'</li>';
 }
 function liftHTML(){
   var trav=false;
@@ -1253,16 +1266,16 @@ function liftHTML(){
     '<div class="warmi"><b>2.</b> Ramp each lift to its working weight</div></div>'+
     howHTML("lift",LIFT_HOW)+
     mainsFor(S.week).map(function(m){return mainHTML(m,trav);}).join("")+
-    '<div class="acc"><div class="lbl">Accessories</div>'+
-    '<div class="accnote">'+(S.week<NEW_FROM?'Maintenance, not progression. RPE 7–8, never to failure — the runs are the priority now.':
-      'Upper body can keep building: when every set of a pull feels solid, add a rep or a little weight. Legs stay on maintenance. RPE 7–8, never to failure. Short on time? Alternate sets — pull-ups with calf raises, rows with knee raises.')+'</div>'+
+    '<div class="acc"><div class="lbl">Accessories'+infoBtn("i-accnote")+'</div>'+
+    infoText("i-accnote",(S.week<NEW_FROM?'Maintenance, not progression. RPE 7–8, never to failure — the runs are the priority now.':
+      'Upper body can keep building: when every set of a pull feels solid, add a rep or a little weight. Legs stay on maintenance. RPE 7–8, never to failure. Short on time? Alternate sets — pull-ups with calf raises, rows with knee raises.'))+
     '<ul>'+accFor(S.week).map(accHTML).join("")+'</ul></div></div>';
 }
 // A card logged in minutes plus a short note (CrossFit classes, easy cross-training).
 function minCard(key,head,spec,target,unit,note,how,ph){var lg=S.runs[key]||{};
-  return '<div class="run"><div class="rtop"><div><div class="rname">'+head+'</div>'+(spec?'<div class="rspec">'+esc(spec)+'</div>':'')+'</div>'+
+  return '<div class="run"><div class="rtop"><div><div class="rname">'+head+(note?infoBtn("i-r-"+key):'')+'</div>'+(spec?'<div class="rspec">'+esc(spec)+'</div>':'')+'</div>'+
     (target?'<div><div class="rt">'+target+'</div><div class="runit">'+unit+'</div></div>':'')+'</div>'+
-    (note?'<div class="rnote">'+esc(note)+'</div>':'')+(how||'')+
+    (note?infoText("i-r-"+key,esc(note)):'')+(how||'')+
     '<div class="logrow"><span class="setn">min</span><input inputmode="numeric" placeholder="min" data-run="'+key+'" data-f="min" value="'+(lg.min!=null?esc(lg.min):'')+'">'+
     '<span class="setn">'+(ph||'what')+'</span><input inputmode="text" placeholder="'+(ph==="WOD"?"what you did":"bike or swim")+'" style="width:auto;flex:1;text-align:left;padding-left:8px" data-run="'+key+'" data-f="note" value="'+(lg.note!=null?esc(lg.note):'')+'"></div></div>';}
 const XT_HOW={steps:["Ride or swim — whichever you can get to. A stationary or spin bike is fine.","Keep it easy the whole way: you should be able to talk in full sentences.","No intervals and no hard efforts."],
@@ -1312,7 +1325,7 @@ function brickHTML(w){var tn="t"+S.tweek,b=w.brick,lg=S.runs[tn+":brickrun"]||{}
   // the run off the bike gets its own log row inside the same card
   return html.replace(/<\/div>$/,'<div class="logrow"><span class="setn">run km</span><input inputmode="decimal" placeholder="km" data-run="'+tn+':brickrun" data-f="km" value="'+(lg.km!=null?esc(lg.km):'')+'">'+
     '<span class="setn">time</span><input inputmode="text" placeholder="h:mm" data-run="'+tn+':brickrun" data-f="t" value="'+(lg.t!=null?esc(lg.t):'')+'"></div></div>');}
-function kneeRulesHTML(){return '<div class="rnote"><b>Knee rules.</b><ul style="margin:6px 0 0;padding-left:18px">'+KNEE_RULES.map(function(x){return '<li style="margin:4px 0">'+esc(x)+'</li>';}).join("")+'</ul></div>';}
+function kneeRulesHTML(){return '<div style="margin-top:6px"><b>Knee rules.</b><ul style="margin:6px 0 0;padding-left:18px">'+KNEE_RULES.map(function(x){return '<li style="margin:4px 0">'+esc(x)+'</li>';}).join("")+'</ul></div>';}
 function triRunCard(slot,day,w){var sess=slot==="runq"?w.runq:w.long;
   return triCard(slot,day,"Run",sess,"km","",(S.tweek<=8?'<p><b>Knee:</b> '+esc(KNEE_RULES[1])+'</p>':'')+'<p class="effort"><b>Effort guide.</b> '+esc(EFFORT)+'</p>');}
 function triWedHTML(){var n=S.tweek,tn="t"+n,w=TRI_WEEKS[n-1],day=dispDay(tn,TD.bike);
@@ -1329,11 +1342,11 @@ function triLiftHTML(day){var n=S.tweek,w=TRI_WEEKS[n-1],base=triAccBase(day);
     '<div class="warm"><div class="warmh">Warm-up first</div>'+
     '<div class="warmi"><b>1.</b> 5 min easy bike, then single-leg balance 2 × 30 s each leg</div>'+
     '<div class="warmi"><b>2.</b> 2–3 light sets of 15–20 on the first lift, then ramp to the working weight</div></div>'+
-    howHTML("t-lift",TRI_LIFT_HOW)+(w.lnote?'<div class="rnote">'+esc(w.lnote)+'</div>':'')+
+    howHTML("t-lift",TRI_LIFT_HOW)+(w.lnote?shortNote("i-lnote"+day,w.lnote):'')+
     triMains(n,day).map(function(m){return mainHTML(m,false);}).join("")+
-    '<div class="acc"><div class="lbl">Accessories</div>'+
-    '<div class="accnote">'+(day==="A"?'Pull-ups balance the bench. The Spanish squat, step-ups and balance work are the knee rehab; keep them at or under 3/10 pain. Nordics make hamstrings sore for the first two weeks — start easy.':
-      'Pulldowns balance the press. Leg extensions, hip thrusts and calf raises build the muscles that protect the knee and get you ready to run again.')+' RPE 7–8, never to failure.</div>'+
+    '<div class="acc"><div class="lbl">Accessories'+infoBtn("i-accnote"+day)+'</div>'+
+    infoText("i-accnote"+day,(day==="A"?'Pull-ups balance the bench. The Spanish squat, step-ups and balance work are the knee rehab; keep them at or under 3/10 pain. Nordics make hamstrings sore for the first two weeks — start easy.':
+      'Pulldowns balance the press. Leg extensions, hip thrusts and calf raises build the muscles that protect the knee and get you ready to run again.')+' RPE 7–8, never to failure.')+
     '<ul>'+triAcc(day).map(function(a,idx){return accHTML(a,base+idx);}).join("")+'</ul></div></div>';}
 function renderTri(){
   var n=S.tweek,tn="t"+n,w=TRI_WEEKS[n-1],td=todayDay(),isNow=triStarted()&&n===currentTriWeek(),last=n===TRI_WEEKS.length;
@@ -1367,7 +1380,7 @@ function renderTri(){
   (arranging?'<div class="arrbar"><span>'+(picked?'Now tap the day to swap <b>'+picked+'</b> with.':'Tap a day, then the day to swap it with.')+'</span>'+
     (moveMap(tn)?'<button class="arrbtn" data-act="arrange-reset">Reset week</button>':'')+'</div>':'')+
   moveWarnings(tn).map(function(t){return '<div class="warnb">'+esc(t)+'</div>';}).join("")+
-  '<div class="rnote" style="margin-top:12px">'+esc(w.note)+'</div>'+(n>=4&&n<=8?kneeRulesHTML():'')+
+  shortNote("i-wnote",w.note,n>=4&&n<=8?kneeRulesHTML():"","margin-top:12px")+
   schedHTML(weekRows(tn).map(function(r){return [r[0],r[1],r[2],null,null,r[4],r[5]];}),K()+":",isNow,td,last?"RACE — MetaSprint XL":false)+
   cards.map(function(c){return c[1];}).join("")+
   '<button class="copybtn" data-act="copyweek" data-lbl="Copy this week">Copy this week</button>'+
