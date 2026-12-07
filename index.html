@@ -688,18 +688,20 @@ function triMains(n,day){
      fallback:"Heel-elevated squat — 2 × 6"};
   return [sq,{k:"ohp",name:"Overhead press",rm:"ohp",reps:phReps(n,8,5,5),adj:-.05,
      note:"Squeeze glutes and abs, bar over mid-foot. Pair it with the pulldowns below.",fallback:"Dumbbell shoulder press — 3 × 10"}];}
-// Accessories: [name, dose, cue, log index]. Mostly machines, and only two lower-body extras per session;
-// the 4th value keeps each exercise's log key fixed (acc:0–9 gym A, acc:10–19 gym B).
+// Accessories: [name, dose, cue, log index]. A mix of machines and free weights; the 4th value keeps each
+// exercise's log key fixed (acc:0–9 gym A, acc:10–19 gym B).
 const TRI_ACC_A=[
- ["Pull-up","3 sets × 6–8 reps","BW · band-assist or assisted machine · matches the bench (1:1 push–pull) and builds your swim pull",0],
- ["Seated cable row","3 sets × 12 reps","~40kg · chest up, squeeze the shoulder blades · more pulling for the swim",5],
- ["Lying or seated leg curl (machine)","3 sets × 10 reps","~25–35kg · lower over 3 s — the slow lowering is what protects against hamstring strains",3],
- ["Cable external rotation","2 sets × 15 reps each arm","light, elbow tucked at your side · swim shoulder",6]];
+ ["Pull-up","3 sets × 6–8 reps","BW · band-assist or the assisted pull-up machine · matches the bench (1:1 push–pull) and builds your swim pull",0],
+ ["Leg press (machine)","3 sets × 10 reps","~80–100kg · feet mid-platform, lower only as far as feels solid · pain ≤3/10",7],
+ ["Dumbbell step-up, low box","3 sets × 8 reps each leg","BW, then light dumbbells · lower slowly, knee tracks over the toes · raise the box as it feels solid",2],
+ ["Lying or seated leg curl (machine)","3 sets × 10 reps","~25–35kg · lower over 3 s — the slow lowering is what protects against hamstring strains",3]];
 const TRI_ACC_B=[
- ["Lat pulldown","3 sets × 12 reps","~45kg · higher reps for back work · matches the press",10],
+ ["Lat pulldown (machine)","3 sets × 12 reps","~45kg · higher reps for back work · matches the press",10],
  ["Leg extension (machine)","3 sets × 12 reps","light, slow, pain-free range only · strong quads protect the knee",11],
+ ["Barbell hip thrust","3 sets × 10 reps","~40–60kg · pad on the bar · glutes and hips keep the knee lined up",12],
  ["Calf raise machine","3 sets × 12 reps","seated or standing · achilles insurance for the run return",13],
- ["Hip adduction machine","2 sets × 15 reps","light-moderate · inner thigh and groin, your other strain spot",14]];
+ ["Copenhagen plank","2 sets × 20 s each side","knee on a bench first, then the foot · groin, your other strain spot",14],
+ ["Cable external rotation","2 sets × 15 reps each arm","light, elbow tucked at your side · swim shoulder",15]];
 function triAcc(day){return day==="A"?TRI_ACC_A:TRI_ACC_B;}
 function accKey(a){return a[3];}
 // Shared "how it should feel" and "why" for each session.
@@ -1368,8 +1370,8 @@ function triLiftHTML(day){var n=S.tweek,w=TRI_WEEKS[n-1];
     howHTML("t-lift",TRI_LIFT_HOW)+(w.lnote?shortNote("i-lnote"+day,w.lnote):'')+
     triMains(n,day).map(function(m){return mainHTML(m,false);}).join("")+
     '<div class="acc"><div class="lbl">Accessories'+infoBtn("i-accnote"+day)+'</div>'+
-    infoText("i-accnote"+day,(day==="A"?'Monday is upper-body heavy: pulls balance the bench and build your swim. The leg curl is the one leg extra, standing in for Nordic curls against hamstring strains.':
-      'Wednesday carries the leg work, on machines: leg extensions for the quads that protect the knee, calf raises for the run return, and the adductor machine for your groin. Keep them at or under 3/10 knee pain.')+' RPE 7–8, never to failure.')+
+    infoText("i-accnote"+day,(day==="A"?'Pull-ups balance the bench. The leg press and step-ups build the quads and hips that steady the knee; the slow leg curl stands in for Nordic curls against hamstring strains. Keep leg work at or under 3/10 knee pain.':
+      'Pulldowns balance the press. Leg extensions, hip thrusts and calf raises build the muscles that protect the knee and get you ready to run again; the Copenhagen plank guards the groin.')+' RPE 7–8, never to failure.')+
     '<ul>'+triAcc(day).map(function(a){return accHTML(a,accKey(a));}).join("")+'</ul></div></div>';}
 function renderTri(){
   var n=S.tweek,tn="t"+n,w=TRI_WEEKS[n-1],td=todayDay(),isNow=triStarted()&&n===currentTriWeek(),last=n===TRI_WEEKS.length;
@@ -1414,7 +1416,7 @@ function renderTri(){
     '<h4>The knee comes first</h4>'+
     '<p>Weeks 1–4 have no running at all. Cycling and swimming keep your aerobic fitness while the knee settles: studies of injured and detrained athletes show cross-training holds most of it for a month or more. The gym days work the quads and hips, which is what the research on knee pain supports, with single-leg balance in every warm-up. Running only comes back once you pass the return-to-run checks, and then as walk-run every other day, because that is how most return-to-run programmes rebuild load safely. A knee that gives way still needs a physio or sports doctor to find out why; their advice beats this plan wherever they differ.</p>'+
     '<h4>Two gym days</h4>'+
-    '<p>Built on Sebastian Oreb\'s principles: heavy compound lifts for low reps and accessories for higher reps; pulling to match pushing (bench with pull-ups, press with pulldowns); and light, high-rep warm-up sets before the heavy work. The squat follows the knee: a box squat in weeks 1–4, then the heel-elevated "cyclist" squat Oreb uses, and the back squat only once the knee has been solid for a month. Hinges like the Romanian deadlift barely load the knee, so they build from week 1. December and January are the off-season, when strength can build; from week 9 the lifts drop to 2 heavy sets so the bike and run get the energy. Heavy strength work improves running and cycling economy in endurance athletes. Monday is mainly upper body; Wednesday carries the leg work, on machines. Because strains are your injury pattern, the leg curl (lowered slowly) and the adductor machine stand in for Nordic curls and Copenhagen planks: those two have the strongest trial evidence, and you can swap them back in once the knee is settled.</p>'+
+    '<p>Built on Sebastian Oreb\'s principles: heavy compound lifts for low reps and accessories for higher reps; pulling to match pushing (bench with pull-ups, press with pulldowns); and light, high-rep warm-up sets before the heavy work. The squat follows the knee: a box squat in weeks 1–4, then the heel-elevated "cyclist" squat Oreb uses, and the back squat only once the knee has been solid for a month. Hinges like the Romanian deadlift barely load the knee, so they build from week 1. December and January are the off-season, when strength can build; from week 9 the lifts drop to 2 heavy sets so the bike and run get the energy. Heavy strength work improves running and cycling economy in endurance athletes. The accessories mix commercial-gym machines (leg press, leg curl, leg extension, pulldown, calf raise, cables) with free weights. Because strains are your injury pattern, the leg curl lowered slowly stands in for Nordic curls, and the Copenhagen plank stays for the groin; both have strong trial evidence against those injuries.</p>'+
     '<h4>One swim a week</h4>'+
     '<p>Thursday is your only swim, so it does two jobs: drills first while you\'re fresh, then the main set. The 1,000 m time trials in weeks 5 and 8 give you your race pace. From week 10 it moves to the sea. <span class="a">Always swim open water with a buddy, at a lifeguarded beach, in daylight.</span> A second swim each week would help the 1.5 km more than anything else you could add.</p>'+
     '<h4>The bike is the priority</h4>'+
