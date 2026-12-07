@@ -609,7 +609,7 @@ const TRI_WEEKS=[
   swimB:{open:1,t:"1,500",u:"m",s:"Open water: race distance at race effort",st:["Lifeguarded beach, with a buddy.","5 min easy.","1,500 m continuous at race effort, sighting every 6–8 strokes. Note the time.","Easy to finish."],tot:"about 45 min"},
   brick:{title:"Race rehearsal",t:"40+5",u:"km",s:"full bike, then 5 km",st:["Set up a mini transition: bike, helmet, shoes, race belt, bottles, towel.","Ride 40 km at race effort, eating and drinking exactly as you will on race day.","Change shoes as fast as you can, and time it.","Run 5 km: first 2 km easy, then steady. Stop if the knee complains.","Compare the 40 km time with week 11."],tot:"about 2 h"},
   long:ER(30,"easy, the day after the rehearsal")},
- {n:14,phase:"Taper",pct:.70,sets:1,lnote:"Last heavy-ish sessions: light, crisp, nowhere near failure. Skip the Nordics this week.",
+ {n:14,phase:"Taper",pct:.70,sets:1,lnote:"Last heavy-ish sessions: light, crisp, nowhere near failure.",
   note:"Taper. About half the volume, same sharp efforts. Resist adding anything.",
   runq:ER(30,"with race-pace minutes",["In the middle: 3 × 3 min at steady effort, 2 min easy between."]),
   bike:{t:"40",u:"min",s:"Easy ride with race-effort minutes",st:["Ride 40 min easy, with 3 × 1 min at race effort."],tot:"40 min"},
@@ -688,21 +688,20 @@ function triMains(n,day){
      fallback:"Heel-elevated squat — 2 × 6"};
   return [sq,{k:"ohp",name:"Overhead press",rm:"ohp",reps:phReps(n,8,5,5),adj:-.05,
      note:"Squeeze glutes and abs, bar over mid-foot. Pair it with the pulldowns below.",fallback:"Dumbbell shoulder press — 3 × 10"}];}
+// Accessories: [name, dose, cue, log index]. Mostly machines, and only two lower-body extras per session;
+// the 4th value keeps each exercise's log key fixed (acc:0–9 gym A, acc:10–19 gym B).
 const TRI_ACC_A=[
- ["Pull-up","3 sets × 6–8 reps","BW · band-assist or +load · matches the bench (1:1 push–pull) and builds your swim pull"],
- ["Spanish squat hold (or wall sit)","4 sets × 45 s","strap or band behind the knees, sit back to a comfortable knee bend · pain ≤3/10 · often eases knee pain"],
- ["Step-up, low box","3 sets × 8 reps each leg","start ~20 cm, lower slowly, knee tracks over the toes · raise the box as it feels solid"],
- ["Nordic hamstring curl","2 sets × 5 reps","BW · lower as slowly as you can, catch yourself with your hands · start 2 × 3"],
- ["Single-leg balance","3 sets × 30 s each leg","then eyes closed or on a cushion · teaches the knee to stay steady"]];
+ ["Pull-up","3 sets × 6–8 reps","BW · band-assist or assisted machine · matches the bench (1:1 push–pull) and builds your swim pull",0],
+ ["Seated cable row","3 sets × 12 reps","~40kg · chest up, squeeze the shoulder blades · more pulling for the swim",5],
+ ["Lying or seated leg curl (machine)","3 sets × 10 reps","~25–35kg · lower over 3 s — the slow lowering is what protects against hamstring strains",3],
+ ["Cable external rotation","2 sets × 15 reps each arm","light, elbow tucked at your side · swim shoulder",6]];
 const TRI_ACC_B=[
- ["Lat pulldown or chest-supported row","3 sets × 12 reps","~45kg · higher reps for back work · matches the press"],
- ["Leg extension","3 sets × 12 reps","light, slow, pain-free range only · strong quads protect the knee"],
- ["Hip thrust or single-leg glute bridge","3 sets × 10 reps","~40–60kg or BW · glutes and hips keep the knee lined up"],
- ["Single-leg calf raise","3 sets × 12 reps each leg","BW, then hold a dumbbell · achilles insurance for the run return"],
- ["Copenhagen plank","2 sets × 20 s each side","knee on the bench first · groin"],
- ["Band external rotation","2 sets × 15 reps each arm","light band, elbow at your side · swim shoulder"]];
+ ["Lat pulldown","3 sets × 12 reps","~45kg · higher reps for back work · matches the press",10],
+ ["Leg extension (machine)","3 sets × 12 reps","light, slow, pain-free range only · strong quads protect the knee",11],
+ ["Calf raise machine","3 sets × 12 reps","seated or standing · achilles insurance for the run return",13],
+ ["Hip adduction machine","2 sets × 15 reps","light-moderate · inner thigh and groin, your other strain spot",14]];
 function triAcc(day){return day==="A"?TRI_ACC_A:TRI_ACC_B;}
-function triAccBase(day){return day==="A"?0:10;} // log keys: acc:0–4 for gym A, acc:10–15 for gym B
+function accKey(a){return a[3];}
 // Shared "how it should feel" and "why" for each session.
 const TRI_HOW={
  ride:{feel:"Easy means full sentences. The knee should feel no worse during or after.",
@@ -1100,7 +1099,7 @@ function fullLogText(){
     ["A","B"].forEach(function(day){
       triMains(tw,day).forEach(function(m){var parts=((S.logs[TBLOCK+tw+":"+m.k]||{}).sets||[]).map(function(st){return st&&fmtSet(st);}).filter(Boolean);
         if(parts.length)tl+="\n    "+m.name+": "+parts.join(", ");});
-      triAcc(day).forEach(function(a,idx){var parts=((S.logs[TBLOCK+tw+":acc:"+(triAccBase(day)+idx)]||{}).sets||[]).map(function(st){return st&&fmtSet(st);}).filter(Boolean);
+      triAcc(day).forEach(function(a,idx){var parts=((S.logs[TBLOCK+tw+":acc:"+accKey(a)]||{}).sets||[]).map(function(st){return st&&fmtSet(st);}).filter(Boolean);
         if(parts.length)tl+="\n    "+a[0]+": "+parts.join(", ");});});
     if(tl){found=true;out+="\n\nTriathlon week "+tw+" · "+TW.phase+" · "+triRange(tw)+tl;}}
   var lt=legacyText();if(lt){out+="\n\n"+lt;found=true;}
@@ -1141,7 +1140,7 @@ function buildCSV(){
     ["A","B"].forEach(function(day){var gd=dispDay(tn,day==="A"?TD.lift:TD.lift2);
       triMains(tw,day).forEach(function(m){var key=TBLOCK+tw+":"+m.k;((S.logs[key]||{}).sets||[]).forEach(function(st,si){
         if(st&&((st.w!=null&&st.w!=="")||(st.r!=null&&st.r!=="")))rows.push(["Lift","T"+tw,gd,m.name,si+1,st.w||"",st.r||"","","","",key]);});});
-      triAcc(day).forEach(function(a,idx){var key=TBLOCK+tw+":acc:"+(triAccBase(day)+idx);((S.logs[key]||{}).sets||[]).forEach(function(st,si){
+      triAcc(day).forEach(function(a,idx){var key=TBLOCK+tw+":acc:"+accKey(a);((S.logs[key]||{}).sets||[]).forEach(function(st,si){
         if(st&&((st.w!=null&&st.w!=="")||(st.r!=null&&st.r!=="")))rows.push(["Accessory","T"+tw,gd,a[0],si+1,st.w||"",st.r||"","","","",key]);});});});}
   Object.keys(S.tue).forEach(function(wk){if(S.tue[wk])rows.push(["Tri Friday","T"+wk,"",S.tue[wk]==="cf"?"CrossFit":"Bike","","","","","","",wk+":tue"]);});
   Object.keys(S.ride).forEach(function(k){if(S.ride[k]){var p=k.split(":");rows.push(["Ride",p[0],"",p[1],"","","","","","yes",k]);}});
@@ -1311,7 +1310,7 @@ function triSessLine(tn,slot,label,sess,unit){var lg=S.runs[tn+":"+slot]||{},bit
 function triGymText(n,day){var tn="t"+n,out="\n\nGYM "+day+" ("+dispDay(tn,day==="A"?TD.lift:TD.lift2)+")";
   triMains(n,day).forEach(function(m){var B=bigW(m),parts=((S.logs[TBLOCK+n+":"+m.k]||{}).sets||[]).map(function(st){return st&&fmtSet(st);}).filter(Boolean);
     out+="\n  "+m.name+" — "+liftSpec(m)+(B?" · "+fmt(B)+"kg":"")+"\n    logged: "+(parts.length?parts.join(", "):"—");});
-  triAcc(day).forEach(function(a,idx){var parts=((S.logs[TBLOCK+n+":acc:"+(triAccBase(day)+idx)]||{}).sets||[]).map(function(st){return st&&fmtSet(st);}).filter(Boolean);
+  triAcc(day).forEach(function(a,idx){var parts=((S.logs[TBLOCK+n+":acc:"+accKey(a)]||{}).sets||[]).map(function(st){return st&&fmtSet(st);}).filter(Boolean);
     out+="\n  "+a[0]+" — "+a[1]+(parts.length?" · "+parts.join(", "):"");});
   return out;}
 function triSessionText(){var n=S.tweek,tn="t"+n,w=TRI_WEEKS[n-1],last=n===TRI_WEEKS.length,
@@ -1361,7 +1360,7 @@ function triWedHTML(){var n=S.tweek,tn="t"+n,w=TRI_WEEKS[n-1],day=dispDay(tn,tda
   if(c==="cf")return sel+minCard(tn+":cf",day+' · CrossFit','class','','',
     n<=4?"Knee: skip jumping, running, lunges and deep loaded squats for now. Upper body, rower, bike and core are all fine.":n<=8?"Knee: still no box jumps or running workouts. Everything else as it feels.":"",'',"WOD");
   return sel;} // skipped: the mobility card sits on this day instead
-function triLiftHTML(day){var n=S.tweek,w=TRI_WEEKS[n-1],base=triAccBase(day);
+function triLiftHTML(day){var n=S.tweek,w=TRI_WEEKS[n-1];
   return '<div class="day"><div class="dhead">'+dispDay("t"+n,day==="A"?TD.lift:TD.lift2)+' · Gym '+day+'</div>'+
     '<div class="warm"><div class="warmh">Warm-up first</div>'+
     '<div class="warmi"><b>1.</b> 5 min easy bike, then single-leg balance 2 × 30 s each leg</div>'+
@@ -1369,9 +1368,9 @@ function triLiftHTML(day){var n=S.tweek,w=TRI_WEEKS[n-1],base=triAccBase(day);
     howHTML("t-lift",TRI_LIFT_HOW)+(w.lnote?shortNote("i-lnote"+day,w.lnote):'')+
     triMains(n,day).map(function(m){return mainHTML(m,false);}).join("")+
     '<div class="acc"><div class="lbl">Accessories'+infoBtn("i-accnote"+day)+'</div>'+
-    infoText("i-accnote"+day,(day==="A"?'Pull-ups balance the bench. The Spanish squat, step-ups and balance work are the knee rehab; keep them at or under 3/10 pain. Nordics make hamstrings sore for the first two weeks — start easy.':
-      'Pulldowns balance the press. Leg extensions, hip thrusts and calf raises build the muscles that protect the knee and get you ready to run again.')+' RPE 7–8, never to failure.')+
-    '<ul>'+triAcc(day).map(function(a,idx){return accHTML(a,base+idx);}).join("")+'</ul></div></div>';}
+    infoText("i-accnote"+day,(day==="A"?'Monday is upper-body heavy: pulls balance the bench and build your swim. The leg curl is the one leg extra, standing in for Nordic curls against hamstring strains.':
+      'Wednesday carries the leg work, on machines: leg extensions for the quads that protect the knee, calf raises for the run return, and the adductor machine for your groin. Keep them at or under 3/10 knee pain.')+' RPE 7–8, never to failure.')+
+    '<ul>'+triAcc(day).map(function(a){return accHTML(a,accKey(a));}).join("")+'</ul></div></div>';}
 function renderTri(){
   var n=S.tweek,tn="t"+n,w=TRI_WEEKS[n-1],td=todayDay(),isNow=triStarted()&&n===currentTriWeek(),last=n===TRI_WEEKS.length;
   var doneCount=DAYS7.filter(function(d){return !!S.sessions[K()+":"+d];}).length,d2r=daysToTri();
@@ -1413,9 +1412,9 @@ function renderTri(){
     '<h4>The race</h4>'+
     '<p>The MetaSprint Series XL triathlon at East Coast Park on <span class="a">Sun 21 Mar 2027</span>: a <span class="a">1.5 km sea swim, 40 km bike and 10 km run</span>. There is a bike cut-off: you need to reach 38 km within <span class="a">2 h 05</span> of your start. With a 35–45 min swim, that means riding at about 27–28 km/h or faster. The week 11 ride and the week 13 rehearsal both time a 40 km ride so you know where you stand.</p>'+
     '<h4>The knee comes first</h4>'+
-    '<p>Weeks 1–4 have no running at all. Cycling and swimming keep your aerobic fitness while the knee settles: studies of injured and detrained athletes show cross-training holds most of it for a month or more. The gym days work the quads, hips and balance, which is what the research on knee pain supports, and the Spanish squat holds often ease knee pain in the short term. Running only comes back once you pass the return-to-run checks, and then as walk-run every other day, because that is how most return-to-run programmes rebuild load safely. A knee that gives way still needs a physio or sports doctor to find out why; their advice beats this plan wherever they differ.</p>'+
+    '<p>Weeks 1–4 have no running at all. Cycling and swimming keep your aerobic fitness while the knee settles: studies of injured and detrained athletes show cross-training holds most of it for a month or more. The gym days work the quads and hips, which is what the research on knee pain supports, with single-leg balance in every warm-up. Running only comes back once you pass the return-to-run checks, and then as walk-run every other day, because that is how most return-to-run programmes rebuild load safely. A knee that gives way still needs a physio or sports doctor to find out why; their advice beats this plan wherever they differ.</p>'+
     '<h4>Two gym days</h4>'+
-    '<p>Built on Sebastian Oreb\'s principles: heavy compound lifts for low reps and accessories for higher reps; pulling to match pushing (bench with pull-ups, press with pulldowns); and light, high-rep warm-up sets before the heavy work. The squat follows the knee: a box squat in weeks 1–4, then the heel-elevated "cyclist" squat Oreb uses, and the back squat only once the knee has been solid for a month. Hinges like the Romanian deadlift barely load the knee, so they build from week 1. December and January are the off-season, when strength can build; from week 9 the lifts drop to 2 heavy sets so the bike and run get the energy. Heavy strength work improves running and cycling economy in endurance athletes. The Nordics and Copenhagen planks are there because strains are your injury pattern: both cut those injuries substantially in trials.</p>'+
+    '<p>Built on Sebastian Oreb\'s principles: heavy compound lifts for low reps and accessories for higher reps; pulling to match pushing (bench with pull-ups, press with pulldowns); and light, high-rep warm-up sets before the heavy work. The squat follows the knee: a box squat in weeks 1–4, then the heel-elevated "cyclist" squat Oreb uses, and the back squat only once the knee has been solid for a month. Hinges like the Romanian deadlift barely load the knee, so they build from week 1. December and January are the off-season, when strength can build; from week 9 the lifts drop to 2 heavy sets so the bike and run get the energy. Heavy strength work improves running and cycling economy in endurance athletes. Monday is mainly upper body; Wednesday carries the leg work, on machines. Because strains are your injury pattern, the leg curl (lowered slowly) and the adductor machine stand in for Nordic curls and Copenhagen planks: those two have the strongest trial evidence, and you can swap them back in once the knee is settled.</p>'+
     '<h4>One swim a week</h4>'+
     '<p>Thursday is your only swim, so it does two jobs: drills first while you\'re fresh, then the main set. The 1,000 m time trials in weeks 5 and 8 give you your race pace. From week 10 it moves to the sea. <span class="a">Always swim open water with a buddy, at a lifeguarded beach, in daylight.</span> A second swim each week would help the 1.5 km more than anything else you could add.</p>'+
     '<h4>The bike is the priority</h4>'+
