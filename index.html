@@ -97,11 +97,19 @@
   .srow{display:flex;align-items:center;gap:10px;padding:8px}
   .srow .d{width:34px;font-family:var(--mono);font-size:12px;color:var(--ink3)}
   .srow .a{font-size:14px}
-  .srow .s{font-size:12px;color:var(--ink4)}
+  .srow .s{font-size:12px;color:var(--ink4);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .srow .a{white-space:nowrap}
   .srow.trow{background:rgba(56,189,248,.06);border-radius:8px}
   .srow.today{background:rgba(251,191,36,.07);border-radius:8px}
   button.srow{width:100%;background:none;border:none;color:inherit;font:inherit;text-align:left;cursor:pointer;border-radius:8px}
   .srow.arr{border:1px dashed #3a3a3a;margin:3px 0}
+  .skipb{margin-left:auto;background:none;border:1px solid var(--line);border-radius:6px;color:var(--ink3);font-size:11px;padding:3px 8px;cursor:pointer;font-family:var(--sans);white-space:nowrap}
+  .srow.skipped .a,.srow.skipped .s{text-decoration:line-through;opacity:.45}
+  .srow .skipt{margin-left:auto;font-size:11px;color:var(--amber);white-space:nowrap}
+  .carry{border:1px solid rgba(251,191,36,.35);border-radius:12px;padding:10px 12px;margin-top:16px}
+  .carry .carryh{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:var(--amber)}
+  .carry .carryh .chk{width:22px;height:22px}
+  .carry .carryb{display:flex;gap:6px;margin-left:auto}
   .srow.arr.pick{border:1px solid var(--amber);background:rgba(251,191,36,.10)}
   .srow.arr.fixed{opacity:.45;cursor:default}
   .grip{flex:none;width:24px;text-align:center;color:var(--amber);font-size:14px}
@@ -504,7 +512,7 @@ function mobHTML(){
     '<button class="copybtn" data-act="mobopen">'+(open?'Hide routine ▲':'Show routine ▼')+'</button>';
   if(open){h+='<div class="moblist">';items.forEach(function(x){var m=x.m,on=!!S.mob[K()+":mob:"+x.i];
       if(m[0]!==sec){sec=m[0];h+='<div class="lbl mobsec">'+esc(sec)+'</div>';}
-      h+='<div class="mobrow'+(on?' done':'')+'"><button class="chk '+(on?'on':'')+'" data-mob="'+x.i+'" aria-label="Mark '+esc(m[1])+' done">'+(on?'✓':'')+'</button>'+
+      h+='<div class="mobrow'+(on?' done':'')+'"><button class="chk '+(on?'on':'')+'" data-mob="'+x.i+'" data-mobk="'+K()+'" aria-label="Mark '+esc(m[1])+' done">'+(on?'✓':'')+'</button>'+
         '<div class="mobtxt"><div class="mobtop"><span class="mobname">'+esc(m[1])+infoBtn("i-mc"+x.i)+'</span><span class="p">'+esc(m[2])+'</span></div>'+
         infoText("i-mc"+x.i,esc(m[3]))+'</div></div>';});
     h+='</div>';}
@@ -733,10 +741,10 @@ const KNEE_RULES=["Return-to-run checks (end of week 4) — all pain-free, no wo
 const DEFAULT={squat:90,bench:60,deadlift:100,ohp:36};
 const MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 
-let S={oneRMs:{...DEFAULT},week:1,logs:{},runs:{},travel:{},sessions:{},mob:{},moves:{},fri:{},tue:{},indoor:{},ride:{},how:{},ref:false,block:null,view:"new",oweek:8,tweek:1};
+let S={oneRMs:{...DEFAULT},week:1,logs:{},runs:{},travel:{},sessions:{},mob:{},moves:{},fri:{},tue:{},indoor:{},ride:{},carry:{},how:{},ref:false,block:null,view:"new",oweek:8,tweek:1};
 try{const r=localStorage.getItem("ss_state");if(r)S=Object.assign(S,JSON.parse(r));}catch(e){}
 S.runs=S.runs||{};S.sessions=S.sessions||{};S.logs=S.logs||{};S.travel=S.travel||{};
-S.mob=S.mob||{};S.moves=S.moves||{};S.fri=S.fri||{};S.tue=S.tue||{};S.indoor=S.indoor||{};S.ride=S.ride||{};S.how=S.how||{};
+S.mob=S.mob||{};S.moves=S.moves||{};S.fri=S.fri||{};S.tue=S.tue||{};S.indoor=S.indoor||{};S.ride=S.ride||{};S.carry=S.carry||{};S.how=S.how||{};
 if(S.view!=="old"&&S.view!=="tri")S.view="new";S.tweek=Math.min(Math.max(Number(S.tweek)||1,1),TRI_WEEKS.length);S.oweek=Math.min(Math.max(Number(S.oweek)||8,1),12);
 function persist(){try{localStorage.setItem("ss_state",JSON.stringify(S));}catch(e){}}
 
@@ -977,16 +985,20 @@ function stripHTML(){
       '<span class="dot" style="background:'+(a?'#0a0a0a':TRI_PHASE[wk.phase])+'"></span></button>';}).join("");
   return '<div class="strip" id="strip">'+old+'<div class="wkdiv" title="Program change — 28 Sep">»</div>'+cur+
     '<div class="wkdiv" title="Triathlon block — from 7 Dec">»</div>'+tri+'</div>';}
-function schedHTML(rows,pre,isNow,td,raceSun){
+function schedHTML(rows,pre,isNow,td,raceSun,opts){
   return '<div class="sched">'+rows.map(function(s){
     var d=s[0],src=s[6]||d,done=!!S.sessions[pre+src],label=s[1],sub=s[2],fixed=raceSun&&src==="Sun";
+    var sk=opts&&opts.skip&&s[7]?S.carry[opts.skip+":"+src]:null,skipBtn="";
+    if(opts&&opts.skip&&s[7]&&!fixed){
+      if(sk==null&&!done&&opts.skip<TRI_WEEKS.length)skipBtn='<button class="skipb" data-skip="'+src+'">Skip</button>';
+      else if(sk!=null)skipBtn='<span class="skipt">'+(sk==="x"?'dropped':done?'done in week '+sk:'→ week '+sk)+'</span><button class="skipb" data-unskip="'+src+'">Undo</button>';}
     if(fixed){label=raceSun===true?"RACE — 21.1 km":raceSun;sub="you have done the work";}
     var tag=src!==d?'<span class="mvtag">from '+src+'</span>':'';if(src!==d)sub="";   // its note was written for the original day
     if(arranging)return '<button class="srow arr'+(picked===d?' pick':'')+(fixed?' fixed':'')+'" '+(fixed?'disabled':'data-pick="'+d+'"')+'>'+
       '<span class="grip">'+(fixed?'•':'⇅')+'</span><span class="d">'+d+'</span><span class="a" style="color:'+s[5]+'">'+label+'</span>'+tag+'</button>';
-    return '<div class="srow '+(done?'done':'')+' '+((isNow&&d===td)?'today':'')+'">'+
+    return '<div class="srow '+(done?'done':'')+' '+((isNow&&d===td)?'today':'')+(sk!=null&&!done?' skipped':'')+'">'+
       '<button class="chk '+(done?'on':'')+'" data-sess="'+src+'" aria-label="Mark '+d+' done">'+(done?'✓':'')+'</button>'+
-      '<span class="d">'+d+'</span><span class="a" style="color:'+s[5]+'">'+label+'</span>'+(sub?'<span class="s">'+sub+'</span>':'')+tag+'</div>';}).join("")+'</div>';}
+      '<span class="d">'+d+'</span><span class="a" style="color:'+s[5]+'">'+label+'</span>'+(sub?'<span class="s">'+sub+'</span>':'')+tag+skipBtn+'</div>';}).join("")+'</div>';}
 function footerHTML(){
   return '<div class="btnrow"><button class="reset" data-act="reset">Reset logs</button>'+
   '<button class="reset" data-act="copyall" data-lbl="Copy full log">Copy full log</button>'+
@@ -1145,6 +1157,7 @@ function buildCSV(){
       triAcc(day).forEach(function(a,idx){var key=TBLOCK+tw+":acc:"+accKey(a);((S.logs[key]||{}).sets||[]).forEach(function(st,si){
         if(st&&((st.w!=null&&st.w!=="")||(st.r!=null&&st.r!=="")))rows.push(["Accessory","T"+tw,gd,a[0],si+1,st.w||"",st.r||"","","","",key]);});});});}
   Object.keys(S.tue).forEach(function(wk){if(S.tue[wk])rows.push(["Tri Friday","T"+wk,"",S.tue[wk]==="cf"?"CrossFit":"Bike","","","","","","",wk+":tue"]);});
+  Object.keys(S.carry).forEach(function(k){var p=k.split(":");rows.push(["Carry","T"+p[0],p[1],String(S.carry[k]),"","","","","","",k]);});
   Object.keys(S.ride).forEach(function(k){if(S.ride[k]){var p=k.split(":");rows.push(["Ride",p[0],"",p[1],"","","","","","yes",k]);}});
   Object.keys(S.indoor).forEach(function(k){if(S.indoor[k]){var p=k.split(":");rows.push(["Indoor",p[0],"",p[1],"","","","","","yes",k]);}});
   Object.keys(S.fri).forEach(function(wk){if(S.fri[wk])rows.push(["Friday",wk,"",S.fri[wk]==="cf"?"CrossFit":"Swim","","","","","","",wk+":fri"]);});
@@ -1179,7 +1192,7 @@ function importCSV(text){
   var head=rows[0].map(function(h){return h.trim().toLowerCase();}),ci={};
   ["category","week","day","item","set","weight","reps","distance","time","done","key"].forEach(function(n){ci[n]=head.indexOf(n);});
   if(ci.category<0||ci.key<0)return false;
-  var nLogs={},nRuns={},nSess={},nTrav={},nMob={},nMoves={},nFri={},nTue={},nIndoor={},nRide={},nRMs=Object.assign({},S.oneRMs),fixed=false;
+  var nLogs={},nRuns={},nSess={},nTrav={},nMob={},nMoves={},nFri={},nTue={},nIndoor={},nRide={},nCarry={},nRMs=Object.assign({},S.oneRMs),fixed=false;
   var g=function(r,n){return ci[n]>=0?(r[ci[n]]||"").trim():"";};
   for(var i=1;i<rows.length;i++){
     var r=rows[i];if(!r||!r.length||r.every(function(x){return(x||"").trim()==="";}))continue;
@@ -1195,13 +1208,14 @@ function importCSV(text){
     else if(cat==="CrossFit"||cat==="Easy cardio"){if(!key)continue;var cm=g(r,"time"),cn=g(r,"item");nRuns[key]={};if(cm!=="")nRuns[key].min=cm;if(cn!=="")nRuns[key].note=cn;}
     else if(cat==="Indoor"){if(key)nIndoor[key]=true;}
     else if(cat==="Ride"){if(key)nRide[key]=true;}
+    else if(cat==="Carry"){var cv=g(r,"item");if(key&&cv)nCarry[key]=cv==="x"?"x":+cv;}
     else if(cat==="Tuesday"||cat==="Wednesday"||cat==="Tri Friday"){var tw2=key.split(":")[0];if(tw2)nTue[tw2]=g(r,"item")==="CrossFit"?"cf":"bike";}
     else if(cat==="Friday"){var fw=key.split(":")[0];if(fw)nFri[fw]=g(r,"item")==="CrossFit"?"cf":"swim";}
     else if(cat==="Move"){var mp=key.split(":"),it2=g(r,"item");if(mp.length===2&&DAYS7.indexOf(mp[1])>=0&&DAYS7.indexOf(it2)>=0){(nMoves[mp[0]]=nMoves[mp[0]]||{})[mp[1]]=it2;}}
     else if(cat==="Travel"){if(key)nTrav[key]=true;}
     else if(cat==="Meta"){if(key==="shift28")fixed=true;}
   }
-  S.oneRMs=nRMs;S.logs=nLogs;S.runs=nRuns;S.sessions=nSess;S.travel=nTrav;S.mob=nMob;S.fri=nFri;S.tue=nTue;S.indoor=nIndoor;S.ride=nRide;
+  S.oneRMs=nRMs;S.logs=nLogs;S.runs=nRuns;S.sessions=nSess;S.travel=nTrav;S.mob=nMob;S.fri=nFri;S.tue=nTue;S.indoor=nIndoor;S.ride=nRide;S.carry=nCarry;
   Object.keys(nMoves).forEach(function(wk){DAYS7.forEach(function(d){if(!nMoves[wk][d])nMoves[wk][d]=d;});});S.moves=nMoves;
   // A file from the old app (before the date fix) still has the haze-period weeks one ahead: fix them the same way.
   delete S.shiftNote;
@@ -1329,6 +1343,8 @@ function triSessionText(){var n=S.tweek,tn="t"+n,w=TRI_WEEKS[n-1],last=n===TRI_W
   out+="\n  "+dispDay(tn,triMobDay(n))+" · Mobility — ~"+mi.reduce(function(a,x){return a+x.m[4];},0)+" min, routine in the app · "+md+"/"+mi.length+" done";
   if(last)out+="\n  "+dispDay(tn,"Sun")+" · RACE — "+TRI.name+" XL";
   out+=triGymText(n,"A");if(!last)out+=triGymText(n,"B");
+  var cl=carriedInto(n);if(cl.length)out+="\n\nCARRIED OVER"+cl.map(function(c){return "\n  Week "+c.o+" "+c.d+" · "+carriedRow(c.o,c.d)[1]+(S.sessions[TBLOCK+c.o+":"+c.d]?" · done":"");}).join("");
+  var sk=DAYS7.filter(function(d){return S.carry[n+":"+d]!=null;});if(sk.length)out+="\n\nSKIPPED"+sk.map(function(d){var v=S.carry[n+":"+d];return "\n  "+d+" · "+carriedRow(n,d)[1]+(v==="x"?" · dropped":" · moved to week "+v);}).join("");
   if(n<=8)out+="\n\nKNEE RULES\n  "+KNEE_RULES.join("\n  ");
   return out;}
 function triCard(slot,day,title,sess,dl,cls,extra){var tn="t"+S.tweek,h=TRI_HOW[slot]||{};
@@ -1348,6 +1364,7 @@ function triRunCard(slot,day,w){var sess=slot==="runq"?w.runq:w.long;
 function cfDone(n){var lg=S.runs["t"+n+":cf"]||{};return !!(lg.min||lg.note||S.sessions[TBLOCK+n+":"+tday(n,"bike")]&&triWed(n)==="cf");}
 function cfCountHTML(n){var used=0,left=0,today=dOnly(new Date());
   for(var k=1;k<=CF_LAST;k++){if(cfDone(k)){used++;continue;}
+    var ck=S.carry[k+":"+tday(k,"bike")];if(ck!=null){if(ck!=="x"&&ck>=currentTriWeek())left++;continue;}
     var d=triStart(k);d.setDate(d.getDate()+DAYS7.indexOf(tday(k,"bike")));if(d>=today&&triWed(k)==="cf")left++;}
   var need=CF_TOTAL-used,short=need-left;
   return '<div class="rnote"><b>CrossFit pass: '+used+' of '+CF_TOTAL+' used</b>'+(need>0?' · '+left+' class'+(left===1?'':'es')+' still planned before 18 Feb':' · all done')+
@@ -1373,6 +1390,31 @@ function triLiftHTML(day){var n=S.tweek,w=TRI_WEEKS[n-1];
     infoText("i-accnote"+day,(day==="A"?'Pull-ups balance the bench. The leg press and step-ups build the quads and hips that steady the knee; the slow leg curl stands in for Nordic curls against hamstring strains. Keep leg work at or under 3/10 knee pain.':
       'Pulldowns balance the press. Leg extensions, hip thrusts and calf raises build the muscles that protect the knee and get you ready to run again; the Copenhagen plank guards the groin.')+' RPE 7–8, never to failure.')+
     '<ul>'+triAcc(day).map(function(a){return accHTML(a,accKey(a));}).join("")+'</ul></div></div>';}
+// Skipped sessions carry over: S.carry["<week>:<planned day>"] = the week it moved to (or "x" once dropped).
+// The carried session keeps its original week's content and log keys; ticking it done ticks the original day.
+function carriedInto(n){return Object.keys(S.carry).filter(function(k){return S.carry[k]===n;})
+  .map(function(k){var p=k.split(":");return {o:+p[0],d:p[1],k:k};}).sort(function(a,b){return a.o-b.o||DAYS7.indexOf(a.d)-DAYS7.indexOf(b.d);});}
+function withWeek(n,fn){var save=S.tweek;S.tweek=n;try{return fn();}finally{S.tweek=save;}}
+function carriedRow(o,d){return triSched(o).filter(function(r){return r[0]===d;})[0]||[d,"Session","",null,""];}
+function carriedCardHTML(c){return withWeek(c.o,function(){var w=TRI_WEEKS[c.o-1],slot=carriedRow(c.o,c.d)[3];
+  if(slot==="lift")return triLiftHTML("A");if(slot==="lift2")return triLiftHTML("B");
+  if(slot==="ride")return triCard("ride",c.d,"Ride",w.runq,"km");
+  if(slot==="runq")return triRunCard("runq",c.d,w);
+  if(slot==="long")return triRunCard("long",c.d,w);
+  if(slot==="swimB")return triCard("swimB",c.d,w.swimB.open?"Swim · open water":"Swim",w.swimB,"m");
+  if(slot==="bike")return triCard("bike",c.d,"Bike",w.bike,"km");
+  if(slot==="brick")return brickHTML(w);
+  if(slot==="cf")return minCard("t"+c.o+":cf",c.d+' · CrossFit','class','','','','',"WOD");
+  if(slot==="mob")return mobHTML();
+  return "";});}
+function carriedHTML(n){var list=carriedInto(n);if(!list.length)return "";
+  return '<div class="lbl" style="margin-top:20px">Carried over from last week</div>'+
+    shortNote("i-carry","Fit these into a rest day or an easy day this week. Don't put two hard sessions back to back, and if the week is already full, it's fine to drop one."+(n>=14?" This close to the race, only do the easy ones.":""))+
+    list.map(function(c){var done=!!S.sessions[TBLOCK+c.o+":"+c.d],r=carriedRow(c.o,c.d),last=n>=TRI_WEEKS.length;
+      return '<div class="carry"><div class="carryh"><button class="chk '+(done?'on':'')+'" data-cdone="'+c.k+'" aria-label="Mark done">'+(done?'✓':'')+'</button>'+
+        '<span>Week '+c.o+' · '+c.d+' · '+esc(r[1])+'</span><span class="carryb">'+
+        (done?'':(last?'':'<button class="skipb" data-cskip="'+c.k+'">Skip again</button>')+'<button class="skipb" data-cdrop="'+c.k+'">Drop</button>')+'</span></div>'+
+        (done?'':carriedCardHTML(c))+'</div>';}).join("");}
 function renderTri(){
   var n=S.tweek,tn="t"+n,w=TRI_WEEKS[n-1],td=todayDay(),isNow=triStarted()&&n===currentTriWeek(),last=n===TRI_WEEKS.length;
   var doneCount=DAYS7.filter(function(d){return !!S.sessions[K()+":"+d];}).length,d2r=daysToTri();
@@ -1406,7 +1448,8 @@ function renderTri(){
     (moveMap(tn)?'<button class="arrbtn" data-act="arrange-reset">Reset week</button>':'')+'</div>':'')+
   moveWarnings(tn).map(function(t){return '<div class="warnb">'+esc(t)+'</div>';}).join("")+
   shortNote("i-wnote",w.note,n>=4&&n<=8?kneeRulesHTML():"","margin-top:12px")+
-  schedHTML(weekRows(tn).map(function(r){return [r[0],r[1],r[2],null,null,r[4],r[5]];}),K()+":",isNow,td,last?"RACE — MetaSprint XL":false)+
+  schedHTML(weekRows(tn).map(function(r){return [r[0],r[1],r[2],null,null,r[4],r[5],r[3]];}),K()+":",isNow,td,last?"RACE — MetaSprint XL":false,{skip:n})+
+  carriedHTML(n)+
   cards.map(function(c){return c[1];}).join("")+
   '<button class="copybtn" data-act="copyweek" data-lbl="Copy this week">Copy this week</button>'+
   '<div class="ref"><button data-act="ref">How this plan works<span>'+(S.ref?'▲':'▼')+'</span></button>'+
@@ -1559,6 +1602,11 @@ app.addEventListener("click",function(e){
   else if(b.dataset.ride){var rk=S.week+":"+b.dataset.ride;if(S.ride[rk])delete S.ride[rk];else S.ride[rk]=true;persist();render();}
   else if(b.dataset.indoor){var ik=S.week+":"+b.dataset.indoor;if(S.indoor[ik])delete S.indoor[ik];else S.indoor[ik]=true;persist();render();}
   else if(b.dataset.fri){S.fri[S.week]=b.dataset.fri;persist();render();}
+  else if(b.dataset.skip){S.carry[S.tweek+":"+b.dataset.skip]=S.tweek+1;persist();render();}
+  else if(b.dataset.unskip){delete S.carry[S.tweek+":"+b.dataset.unskip];persist();render();}
+  else if(b.dataset.cskip){S.carry[b.dataset.cskip]=S.tweek+1;persist();render();}
+  else if(b.dataset.cdrop){S.carry[b.dataset.cdrop]="x";persist();render();}
+  else if(b.dataset.cdone){var cp=b.dataset.cdone.split(":"),ck=TBLOCK+cp[0]+":"+cp[1];if(S.sessions[ck])delete S.sessions[ck];else S.sessions[ck]=true;persist();render();}
   else if(b.dataset.tue){S.tue[S.tweek]=b.dataset.tue;persist();render();}
   else if(b.dataset.act==="arrange"){arranging=!arranging;picked=null;render();}
   else if(b.dataset.act==="arrange-reset"){delete S.moves[curN()];picked=null;persist();render();}
@@ -1566,11 +1614,11 @@ app.addEventListener("click",function(e){
     if(!picked)picked=d;else if(picked===d)picked=null;else{swapDays(curN(),picked,d);picked=null;}
     render();}
   else if(b.dataset.sess){var k=K()+":"+b.dataset.sess;if(S.sessions[k])delete S.sessions[k];else S.sessions[k]=true;persist();render();}
-  else if(b.dataset.mob){var mk=K()+":mob:"+b.dataset.mob;
+  else if(b.dataset.mob){var mpre=b.dataset.mobk||K(),mk=mpre+":mob:"+b.dataset.mob;
     if(S.mob[mk])delete S.mob[mk];
     else{S.mob[mk]=true;
-      if(S.view==="tri"&&mobItems().every(function(x){return S.mob[K()+":mob:"+x.i];})){var md=triMobDay(S.tweek);
-        if(triSched(S.tweek).some(function(r){return r[0]===md&&r[3]==="mob";}))S.sessions[K()+":"+md]=true;}
+      if(S.view==="tri"&&mobItems().every(function(x){return S.mob[mpre+":mob:"+x.i];})){var mw=+mpre.slice(TBLOCK.length),md=triMobDay(mw);
+        if(triSched(mw).some(function(r){return r[0]===md&&r[3]==="mob";}))S.sessions[mpre+":"+md]=true;}
       if(S.view!=="tri"&&mobItems().every(function(x){return S.mob[K()+":mob:"+x.i];})){var mt=ovr(S.week).mobTick;S.sessions[mt?BLOCK+mt[0]+":"+mt[1]:K()+":Mon"]=true;}} // finishing the routine ticks Monday
     persist();render();}
   else if(b.dataset.act==="mobopen"){S.mobOpen=!(S.mobOpen!==false);persist();render();}
