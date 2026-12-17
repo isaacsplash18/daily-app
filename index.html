@@ -103,6 +103,15 @@
   .srow.today{background:rgba(251,191,36,.07);border-radius:8px}
   button.srow{width:100%;background:none;border:none;color:inherit;font:inherit;text-align:left;cursor:pointer;border-radius:8px}
   .srow.arr{border:1px dashed #3a3a3a;margin:3px 0}
+  .dayt{display:flex;align-items:center;gap:10px;width:100%;margin-top:10px;padding:12px 14px;background:var(--panel);border:1px solid var(--line);
+    border-radius:12px;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+  .dayt.open{border-color:#3a3a3a}
+  .dayt .dd{width:34px;font-family:var(--mono);font-size:12px;color:var(--ink3)}
+  .dayt .dl{font-size:14px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .dayt .dk{font-size:12px;color:var(--green)}
+  .dayt .dc{font-size:12px;color:var(--ink3)}
+  .daybody>:first-child{margin-top:8px}
+  .daytools{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
   .tbtn{display:inline-block;margin:6px 6px 0 0;background:none;border:1px solid var(--line);border-radius:6px;color:var(--sky);font-size:11px;padding:4px 8px;cursor:pointer;font-family:var(--sans)}
   .copyw{display:block;width:100%;margin-top:12px;background:none;border:1px solid var(--line);border-radius:8px;color:var(--ink2);font-size:12px;padding:8px;cursor:pointer;font-family:var(--sans)}
   .tfab{position:fixed;right:16px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:50;min-width:52px;height:52px;padding:0 14px;border-radius:26px;
@@ -783,10 +792,10 @@ const KNEE_RULES=["Return-to-run checks (end of week 4) — all pain-free, no wo
 const DEFAULT={squat:90,bench:60,deadlift:100,ohp:36};
 const MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 
-let S={oneRMs:{...DEFAULT},week:1,logs:{},runs:{},travel:{},sessions:{},mob:{},moves:{},fri:{},tue:{},indoor:{},ride:{},carry:{},how:{},ref:false,block:null,view:"new",oweek:8,tweek:1};
+let S={oneRMs:{...DEFAULT},week:1,logs:{},runs:{},travel:{},sessions:{},mob:{},moves:{},fri:{},tue:{},indoor:{},ride:{},carry:{},dopen:{},how:{},ref:false,block:null,view:"new",oweek:8,tweek:1};
 try{const r=localStorage.getItem("ss_state");if(r)S=Object.assign(S,JSON.parse(r));}catch(e){}
 S.runs=S.runs||{};S.sessions=S.sessions||{};S.logs=S.logs||{};S.travel=S.travel||{};
-S.mob=S.mob||{};S.moves=S.moves||{};S.fri=S.fri||{};S.tue=S.tue||{};S.indoor=S.indoor||{};S.ride=S.ride||{};S.carry=S.carry||{};S.how=S.how||{};
+S.mob=S.mob||{};S.moves=S.moves||{};S.fri=S.fri||{};S.tue=S.tue||{};S.indoor=S.indoor||{};S.ride=S.ride||{};S.carry=S.carry||{};S.dopen=S.dopen||{};S.how=S.how||{};
 if(S.view!=="old"&&S.view!=="tri")S.view="new";S.tweek=Math.min(Math.max(Number(S.tweek)||1,1),TRI_WEEKS.length);S.oweek=Math.min(Math.max(Number(S.oweek)||8,1),12);
 function persist(){try{localStorage.setItem("ss_state",JSON.stringify(S));}catch(e){}}
 
@@ -1516,7 +1525,7 @@ function carriedHTML(n){var list=carriedInto(n);if(!list.length)return "";
       return '<div class="carry"><div class="carryh"><button class="chk '+(done?'on':'')+'" data-cdone="'+c.k+'" aria-label="Mark done">'+(done?'✓':'')+'</button>'+
         '<span>Week '+c.o+' · '+c.d+' · '+esc(r[1])+'</span><span class="carryb">'+
         (done?'':(last?'':'<button class="skipb" data-cskip="'+c.k+'">Skip again</button>')+'<button class="skipb" data-cdrop="'+c.k+'">Drop</button>')+'</span></div>'+
-        (done?'':carriedCardHTML(c))+'</div>';}).join("");}
+        (done?'':'<button class="tbtn" data-dopen="c'+c.k+'">'+(S.dopen["c"+c.k]?'Hide ▲':'Show ▼')+'</button>'+(S.dopen["c"+c.k]?carriedCardHTML(c):''))+'</div>';}).join("");}
 function renderTri(){
   var n=S.tweek,tn="t"+n,w=TRI_WEEKS[n-1],td=todayDay(),isNow=triStarted()&&n===currentTriWeek(),last=n===TRI_WEEKS.length;
   var doneCount=DAYS7.filter(function(d){return !!S.sessions[K()+":"+d];}).length,d2r=daysToTri();
@@ -1531,6 +1540,14 @@ function renderTri(){
   cards.push([triMobDay(n),mobHTML()]);
   if(last)cards.push(["Sun",runHTML("race",dispDay(tn,"Sun"),"RACE — MetaSprint XL","1.5+40+10","km","XL triathlon","Log your finish time.","race",null,tn,"",howHTML("t-race",TRI_RACE_HOW))]);
   cards.sort(function(a,b){return DAYS7.indexOf(dispDay(tn,a[0]))-DAYS7.indexOf(dispDay(tn,b[0]));});
+  // One collapsible block per day: tap the header to open it. Today opens by default; the choice is remembered.
+  var rows=weekRows(tn),groups=[];
+  cards.forEach(function(c){var d=dispDay(tn,c[0]),g=groups.filter(function(x){return x.d===d;})[0];if(!g)groups.push(g={d:d,html:""});g.html+=c[1];});
+  var dayOpen=function(d){var k=tn+":"+d;return S.dopen[k]!=null?!!S.dopen[k]:(isNow&&d===td);};
+  var daysHTML='<div class="daytools"><button class="tbtn" data-dall="1">Expand all</button><button class="tbtn" data-dall="0">Collapse all</button></div>'+
+    groups.map(function(g){var r=rows.filter(function(x){return x[0]===g.d;})[0]||[g.d,"",""],open=dayOpen(g.d),done=!!S.sessions[K()+":"+(r[5]||g.d)];
+      return '<button class="dayt'+(open?' open':'')+'" data-dopen="'+tn+':'+g.d+'"><span class="dd">'+g.d+'</span><span class="dl" style="color:'+(r[4]||'inherit')+'">'+esc(r[1])+'</span>'+
+        (done?'<span class="dk">✓</span>':'')+'<span class="dc">'+(open?'▲':'▼')+'</span></button>'+(open?'<div class="daybody">'+g.html+'</div>':'');}).join("");
   document.getElementById("app").innerHTML=
   '<div class="eyebrow">Triathlon Block · MetaSprint XL</div>'+
   '<h1>The Tri</h1>'+
@@ -1552,7 +1569,7 @@ function renderTri(){
   shortNote("i-wnote",w.note,n>=4&&n<=8?kneeRulesHTML():"","margin-top:12px")+
   schedHTML(weekRows(tn).map(function(r){return [r[0],r[1],r[2],null,null,r[4],r[5],r[3]];}),K()+":",isNow,td,last?"RACE — MetaSprint XL":false,{skip:n})+
   carriedHTML(n)+
-  cards.map(function(c){return c[1];}).join("")+
+  daysHTML+
   '<button class="copybtn" data-act="copyweek" data-lbl="Copy this week">Copy this week</button>'+
   '<div class="ref"><button data-act="ref">How this plan works<span>'+(S.ref?'▲':'▼')+'</span></button>'+
   (S.ref?'<div class="refbody">'+
@@ -1708,6 +1725,8 @@ app.addEventListener("click",function(e){
   else if(b.dataset.fri){S.fri[S.week]=b.dataset.fri;persist();render();}
   else if(b.dataset.copyw){var cw=b.dataset.copyw;copyText(withWeek(+b.dataset.copyn,function(){return triCopyText(cw);}),b);}
   else if(b.dataset.timer){Timer.start(+b.dataset.timer);}
+  else if(b.dataset.dopen){var dk=b.dataset.dopen,isOpen=b.classList.contains("open")||b.textContent.indexOf("Hide")===0;S.dopen[dk]=!isOpen;persist();render();}
+  else if(b.dataset.dall!=null){var on=b.dataset.dall==="1";DAYS7.forEach(function(d){S.dopen["t"+S.tweek+":"+d]=on;});persist();render();}
   else if(b.dataset.skip){S.carry[S.tweek+":"+b.dataset.skip]=S.tweek+1;persist();render();}
   else if(b.dataset.unskip){delete S.carry[S.tweek+":"+b.dataset.unskip];persist();render();}
   else if(b.dataset.cskip){S.carry[b.dataset.cskip]=S.tweek+1;persist();render();}
