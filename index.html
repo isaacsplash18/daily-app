@@ -103,6 +103,22 @@
   .srow.today{background:rgba(251,191,36,.07);border-radius:8px}
   button.srow{width:100%;background:none;border:none;color:inherit;font:inherit;text-align:left;cursor:pointer;border-radius:8px}
   .srow.arr{border:1px dashed #3a3a3a;margin:3px 0}
+  .tbtn{display:inline-block;margin:6px 6px 0 0;background:none;border:1px solid var(--line);border-radius:6px;color:var(--sky);font-size:11px;padding:4px 8px;cursor:pointer;font-family:var(--sans)}
+  .copyw{display:block;width:100%;margin-top:12px;background:none;border:1px solid var(--line);border-radius:8px;color:var(--ink2);font-size:12px;padding:8px;cursor:pointer;font-family:var(--sans)}
+  .tfab{position:fixed;right:16px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:50;min-width:52px;height:52px;padding:0 14px;border-radius:26px;
+    border:1px solid var(--line);background:var(--panel2);color:var(--ink);font:600 18px var(--mono);box-shadow:0 4px 16px rgba(0,0,0,.5);cursor:pointer}
+  .tfab.run{border-color:var(--sky);color:var(--sky)}
+  .tfab.done{border-color:var(--amber);color:var(--amber);font-size:14px}
+  .tpanel{position:fixed;left:12px;right:12px;bottom:calc(82px + env(safe-area-inset-bottom));z-index:49;max-width:456px;margin:0 auto;
+    background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;box-shadow:0 8px 30px rgba(0,0,0,.6)}
+  .tmodes{display:flex;gap:8px;align-items:center}
+  .tclose{margin-left:auto;background:none;border:none;color:var(--ink3);font-size:18px;cursor:pointer}
+  .tbig{font:700 56px/1.1 var(--mono);text-align:center;margin:12px 0;color:#fafafa}
+  .tbig.done{color:var(--amber)}
+  .tpre{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:8px}
+  .tpre .arrbtn{padding:6px 10px;font-size:12px}
+  .tctl{display:flex;gap:8px;justify-content:center;margin-top:12px}
+  .tgo{background:var(--sky);color:#0a0a0a;border:none;border-radius:8px;padding:8px 26px;font:600 14px var(--sans);cursor:pointer}
   .skipb{margin-left:auto;background:none;border:1px solid var(--line);border-radius:6px;color:var(--ink3);font-size:11px;padding:3px 8px;cursor:pointer;font-family:var(--sans);white-space:nowrap}
   .srow.skipped .a,.srow.skipped .s{text-decoration:line-through;opacity:.45}
   .srow .skipt{margin-left:auto;font-size:11px;color:var(--amber);white-space:nowrap}
@@ -205,6 +221,7 @@
 </head>
 <body>
 <div class="wrap" id="app"></div>
+<div id="timer"></div>
 <script>
 const RACE={name:"BYD Singapore International Marathon",event:"Half Marathon · 21.1 km",date:"2026-12-06",meta:"F1 Pit Building → National Stadium · 3h45 cut-off"};
 const START="2026-09-28"; // Monday of week 1
@@ -516,7 +533,7 @@ function mobHTML(){
         '<div class="mobtxt"><div class="mobtop"><span class="mobname">'+esc(m[1])+infoBtn("i-mc"+x.i)+'</span><span class="p">'+esc(m[2])+'</span></div>'+
         infoText("i-mc"+x.i,esc(m[3]))+'</div></div>';});
     h+='</div>';}
-  return h+'</div>';}
+  return h+(tri?copyWBtn("mob"):"")+'</div>';}
 
 // ---- Triathlon block: 15 weeks to the MetaSprint XL on Sun 21 Mar 2027 (1.5 km / 40 km / 10 km) ----
 // Rebuilt on 6 Dec around the knee: weeks 1–4 have no running at all; running comes back in week 5 as walk-run,
@@ -1271,6 +1288,40 @@ function friHTML(){
   var sw=S.runs[S.week+":"+(isIndoor(S.week,"swim")?"cardio":"swim")]||{},cf=S.runs[S.week+":cf"]||{};
   // the main card is the choice; the other only shows if something is already logged in it
   return sel+(c==="cf"?cfHTML()+((sw.km||sw.t)?swimCard:""):swimCard+((cf.min||cf.note)?cfHTML():""));}
+// Step-by-step coaching for each exercise, shown behind its (i): set-up, the movement, breathing and tempo, common faults.
+const HOWTO={
+ "Romanian deadlift":["Stand tall with the bar at your thighs, hands just outside your legs, feet hip-width.","Brace: big breath into your belly, ribs down, squeeze the bar as if to bend it.","Soften your knees slightly and keep them there. Push your hips straight back, sliding the bar down your thighs.","Keep your back flat and the bar touching your legs. Stop when you feel a strong hamstring stretch — usually just below the knee.","Drive your hips forward to stand up, squeezing your glutes at the top. Breathe out at the top.","Fault to avoid: rounding your back or bending the knees more to reach lower."],
+ "Bench press":["Lie with your eyes under the bar, feet flat and planted, slightly behind your knees.","Grip just wider than shoulder-width. Squeeze your shoulder blades together and down, keeping a small arch.","Unrack with straight arms, bar over your shoulders. Big breath in and hold it.","Lower the bar under control to the lower chest, elbows about 45° from your body.","Pause briefly on the chest, then press up and slightly back toward your face. Breathe out at the top.","Fault to avoid: bouncing the bar or letting your bum lift off the bench."],
+ "Box squat":["Set a box or bench so that sitting on it puts your thighs at or just above parallel. Bar on your upper back, or hold a dumbbell at your chest.","Feet shoulder-width, toes turned out slightly. Big breath into your belly and brace.","Push your hips back and bend your knees, knees tracking over your toes, until you sit lightly on the box.","Pause for one second, staying tight — don't relax onto the box.","Drive through your whole foot to stand, breathing out as you reach the top.","Knee: if it wobbles or hurts above 3/10, raise the box."],
+ "Heel-elevated squat":["Stand with your heels on 2–3 cm plates or a wedge, feet hip-width. Bar on your upper back, or a dumbbell at your chest.","Big breath into your belly and brace.","Keeping your chest tall, bend your knees forward over your toes and sit straight down between your heels.","Go only as deep as feels solid on the knee, then pause briefly.","Drive up through your whole foot, breathing out at the top.","Fault to avoid: knees caving inward — push them out over your toes."],
+ "Back squat":["Bar on your upper back (on the muscle, not the neck). Grip just outside the shoulders, elbows under the bar.","Step back, feet shoulder-width, toes slightly out. Big breath into your belly and brace hard.","Sit down and back, knees tracking over your toes, chest up.","Go to the depth that feels solid — around parallel — without your lower back tucking under.","Drive up through your whole foot, hips and chest rising together. Breathe out at the top.","Fault to avoid: knees caving in, or the hips shooting up before the chest."],
+ "Overhead press":["Bar on the front of your shoulders, hands just outside shoulder-width, elbows slightly in front of the bar.","Feet hip-width. Squeeze your glutes and brace your abs so your back doesn't arch.","Big breath, pull your chin back and press the bar straight up past your face.","Once it passes your forehead, push your head through so the bar finishes over the middle of your foot, arms locked.","Lower under control to the shoulders. Breathe out at the top.","Fault to avoid: leaning back to finish the rep."],
+ "Pull-up":["Hang from the bar, hands just wider than shoulders, palms facing away. On the assisted machine, kneel on the pad.","Pull your shoulder blades down and back before you bend your arms.","Drive your elbows down toward your back pockets until your chin clears the bar.","Lower slowly over 2–3 s to a full hang.","Breathe out as you pull up.","Fault to avoid: kicking or swinging. Use a band or the machine so every rep is clean."],
+ "Leg press (machine)":["Sit with your back and hips flat against the pad. Feet hip-width in the middle of the platform.","Release the safety handles, holding the side grips.","Lower the platform by bending your knees, knees in line with your toes, only as far as your lower back stays on the pad and the knee feels solid.","Push through your whole foot to straighten your legs, stopping just short of locking the knees.","Breathe out as you push. Lower over 2 s.","Fault to avoid: going so deep your hips curl off the seat."],
+ "Dumbbell step-up, low box":["Stand facing a box or bench about 20 cm high, dumbbells at your sides if you're using them.","Put your whole working foot on the box.","Lean slightly forward and push through that foot to stand up on the box. Don't push off the back foot.","Stand tall at the top, then lower the back foot to the floor slowly over 2–3 s.","Do all reps on one leg, then switch.","Fault to avoid: the knee caving inward — keep it in line with your second toe."],
+ "Lying or seated leg curl (machine)":["Set the pad so it sits just above your heels and the knee lines up with the machine's pivot.","Hold the handles, hips pressed into the pad.","Curl your heels toward your bum in 1 s, squeezing your hamstrings.","Lower slowly over 3 s — this slow lowering is the important part.","Breathe out as you curl.","Fault to avoid: lifting your hips to cheat the weight up."],
+ "Lat pulldown (machine)":["Sit with your thighs under the pads, grip the bar just wider than shoulders.","Lean back slightly, chest up.","Pull your shoulder blades down first, then pull the bar to your upper chest, elbows driving down.","Pause briefly, then let the bar rise slowly over 2 s to straight arms.","Breathe out as you pull.","Fault to avoid: swinging your body back to move the weight."],
+ "Leg extension (machine)":["Sit back with the knee lined up with the machine's pivot and the pad on the front of your lower shin.","Hold the handles.","Straighten your legs in 1 s, then squeeze your thighs for a second at the top.","Lower slowly over 3 s.","Use only the range that's pain-free — it's often easiest on the kneecap to stop short of fully bent.","Fault to avoid: kicking the weight up with momentum."],
+ "Barbell hip thrust":["Sit on the floor with your upper back against a bench, padded bar across your hips.","Feet flat, hip-width, about a shin's length from your bum.","Tuck your chin and ribs down. Drive through your heels to lift your hips until your body is flat from knees to shoulders.","Squeeze your glutes hard for 1 s at the top. Don't arch your lower back.","Lower under control. Breathe out at the top.","Fault to avoid: pushing through your toes or overarching."],
+ "Calf raise machine":["Stand (or sit) with the balls of your feet on the edge of the platform, heels free.","Lower your heels slowly until you feel a stretch in your calves.","Rise as high as you can onto your toes and pause 1 s at the top.","Lower over 2–3 s.","Keep your knees straight on the standing version, bent on the seated one.","Fault to avoid: bouncing at the bottom."],
+ "Copenhagen plank":["Lie on your side with your top leg on a bench: start with the knee on the bench (easier), progress to the inside of the foot.","Bottom forearm on the floor, elbow under your shoulder. Bottom leg can rest on the floor.","Push up through your forearm and top leg to lift your hips until your body is straight. Lift the bottom leg if you can.","Hold for the time shown, breathing steadily.","Lower, rest, then switch sides.","Fault to avoid: letting the hips sag or roll back."],
+ "Dead bug":["Lie on your back, arms pointing at the ceiling, knees bent at 90° over your hips.","Press your lower back into the floor. Keep it there the whole set.","Breathe out as you slowly lower your right arm overhead and left leg toward the floor.","Stop just before your back starts to lift, then return.","Repeat with the other arm and leg. That's 2 reps.","Fault to avoid: rushing. Each rep should take 3–4 s."],
+ "Dead bug, holding a light plate":["Lie on your back holding a light plate straight above your chest, knees bent at 90° over your hips.","Press your lower back into the floor and keep it there.","Breathe out as you lower one leg toward the floor, keeping the plate still.","Return, then the other leg.","Each rep slow: 3–4 s.","Fault to avoid: the plate drifting or the back arching."],
+ "Ab wheel rollout from the knees":["Kneel on a mat holding the wheel under your shoulders.","Tuck your pelvis slightly and brace your abs, as if about to be punched.","Roll the wheel forward slowly, arms straight, hips moving with your shoulders.","Go only as far as your lower back stays flat.","Pull the wheel back with your abs, not your hips. Breathe out on the way back.","Fault to avoid: the lower back sagging at the far end."],
+ "Side plank":["Lie on your side, elbow directly under your shoulder, forearm flat.","Easier: knees bent and down. Harder: legs straight, feet stacked.","Lift your hips until your body is a straight line from head to knees or feet.","Hold for the time shown, breathing steadily. Don't hold your breath.","Lower, then switch sides.","Fault to avoid: hips sagging or rolling forward."],
+ "Side plank, top leg raised":["Set up a full side plank: elbow under shoulder, legs straight, hips up in a straight line.","Lift the top leg about a hand's width and hold it there.","Keep the hips high and square for the whole hold, breathing steadily.","Lower, then switch sides.","Fault to avoid: the bottom hip dropping as the top leg lifts."],
+ "Pallof press (cable)":["Set a cable at chest height with a single handle. Stand side-on to the machine, feet shoulder-width, and step out until there's tension.","Hold the handle with both hands at your chest.","Brace and press the handle straight out in front of you.","Hold 2 s, resisting the pull trying to twist you.","Bring it back to your chest. Do all reps, then turn around for the other side.","Fault to avoid: rotating your shoulders or hips toward the machine."],
+ "Pallof press (cable), long hold":["Set up as for the Pallof press, with a slightly heavier weight.","Press the handle out and hold for 5 s, breathing steadily.","Bring it back to your chest.","Do all reps, then switch sides.","Fault to avoid: holding your breath during the hold."],
+ "Pallof press, half-kneeling (cable)":["Set a cable at chest height. Kneel side-on to it on the knee nearest the machine, other foot forward.","Squeeze the glute of the down knee and stay tall.","Hold the handle at your chest, press it straight out, hold 2 s, bring it back.","Do all reps, then switch sides.","Fault to avoid: leaning or twisting toward the cable."],
+ "Pallof press, standing (cable)":["Set a cable at chest height, stand side-on, feet shoulder-width, and step out until there's tension.","Brace, press the handle straight out and hold 3 s.","Bring it back to your chest.","Do all reps, then switch sides.","Fault to avoid: letting the cable rotate your shoulders."],
+ "Cable chop, high to low":["Set the cable high. Stand side-on, feet wider than shoulders, both hands on the handle above the near shoulder.","Brace, then pull the handle down and across your body to the opposite hip.","Turn through your hips and trunk together, pivoting on the back foot. Arms stay long.","Return slowly over 2 s.","Do all reps, then switch sides.","Fault to avoid: pulling only with your arms."],
+ "Bird dog":["Start on hands and knees: hands under shoulders, knees under hips, back flat.","Brace your abs lightly.","Slowly reach your right arm forward and your left leg back until both are level with your body.","Hold for the time shown, keeping your hips level — imagine a glass of water on your lower back.","Return, then the other side. That's 2 reps.","Fault to avoid: arching your back or lifting the leg too high."],
+ "Suitcase carry":["Pick up one heavy dumbbell or kettlebell with a flat back, like a deadlift.","Stand tall: shoulders level, ribs down, abs braced.","Walk at a steady pace for the distance shown, short steps.","Don't lean away from the weight or let it pull you sideways.","Set it down, switch hands, walk back.","Breathe steadily the whole way."],
+ "Barbell row":["Hold the bar with an overhand grip, hands just outside your legs.","Hinge forward to about 45°, knees soft, back flat.","Pull the bar to your lower ribs, elbows driving back.","Lower under control to straight arms.","Breathe out as you pull.","Fault to avoid: standing up or jerking with the hips to move the bar."],
+ "Single-arm dumbbell row":["Put one hand and the same-side knee on a bench, back flat, dumbbell in the other hand.","Pull the dumbbell toward your hip, elbow close to your body.","Squeeze your shoulder blade at the top, then lower slowly.","Do all reps, then switch arms.","Fault to avoid: twisting your trunk to lift the weight."],
+ "Calf raise":["Stand on the edge of a step with your heels hanging off, holding something for balance.","Lower your heels slowly until you feel a stretch.","Rise as high as you can, pause 1 s.","Lower over 2–3 s.","Fault to avoid: bouncing at the bottom."],
+ "Hanging knee raise":["Hang from a bar, arms straight, shoulders pulled down.","Brace and curl your knees up toward your chest, tilting your pelvis.","Lower slowly without swinging.","Breathe out as you lift.","Fault to avoid: swinging to build momentum."]};
+function howtoHTML(name){var h=HOWTO[name];return h?'<ol style="margin:0;padding-left:18px">'+h.map(function(x){return '<li style="margin:3px 0">'+esc(x)+'</li>';}).join("")+'</ol>':"";}
 // Explanations sit behind a small (i): tap to open, tap again to close (remembered in S.how).
 function infoBtn(id){return '<button class="infob'+(S.how[id]?' on':'')+'" data-how="'+id+'" aria-label="More info">i</button>';}
 function infoText(id,html){return S.how[id]?'<div class="infot">'+html+'</div>':'';}
@@ -1295,11 +1346,13 @@ function mainHTML(m,trav){
   for(var si=0;si<lSets(w);si++){var st=wl[si]||{},isTop=!!(m.top&&si===0);
     var ph=isTop?(T?fmt(T):'kg'):(W?fmt(W):'kg'),reps=isTop?m.top:m.reps,lbl=isTop?'Top':'Set '+(m.top?si:si+1);
     rows+='<div class="logrow"><span class="setn">'+lbl+'</span><input inputmode="decimal" placeholder="'+ph+'" data-log="'+key+'" data-set="'+si+'" data-f="w" value="'+(st.w!=null?esc(st.w):'')+'"><span class="x">×</span><input inputmode="numeric" placeholder="'+reps+'" data-log="'+key+'" data-set="'+si+'" data-f="r" value="'+(st.r!=null?esc(st.r):'')+'"></div>';}
-  return '<div class="main"><div class="mtop"><div><div class="mname">'+m.name+(m.note?infoBtn("i-m-"+m.k):'')+'</div>'+
+  var info=HOWTO[m.name]?howtoHTML(m.name):(m.note?esc(m.note):"");
+  return '<div class="main"><div class="mtop"><div><div class="mname">'+m.name+(info?infoBtn("i-m-"+m.k):'')+'</div>'+
     '<div class="mspec">'+liftSpec(m)+'</div></div>'+
     '<div><div class="wt" id="wt-'+m.k+'">'+(B?fmt(B):'—')+'</div><div class="unit">'+(m.top?'kg top':'kg')+'</div></div></div>'+
-    (m.note?infoText("i-m-"+m.k,esc(m.note)):'')+
+    (info?infoText("i-m-"+m.k,info):'')+
     ((B&&!trav)?'<div class="ramp">Ramp: '+ramp(B).join("  →  ")+'  →  <b>work</b></div>':'')+
+    '<button class="tbtn" data-timer="120">⏱ Rest 2:00</button>'+
     (trav?'<div class="fallback"><b>Barbell if available.</b> Otherwise: '+esc(m.fallback)+'</div>':'')+
     rows+'</div>';
 }
@@ -1307,9 +1360,11 @@ function accHTML(a,idx){
   var n=parseSets(a[1]),reps=parseReps(a[1]),key=K()+":acc:"+idx,wl=(S.logs[key]||{}).sets||[],rows="";
   for(var si=0;si<n;si++){var st=wl[si]||{};
     rows+='<div class="logrow"><span class="setn">Set '+(si+1)+'</span><input inputmode="decimal" placeholder="kg" data-log="'+key+'" data-set="'+si+'" data-f="w" value="'+(st.w!=null?esc(st.w):'')+'"><span class="x">×</span><input inputmode="numeric" placeholder="'+(reps||'reps')+'" data-log="'+key+'" data-set="'+si+'" data-f="r" value="'+(st.r!=null?esc(st.r):'')+'"></div>';}
-  var cue=a[2]?String(a[2]).split(" · "):[],id="i-a-"+(S.view==="tri"?"t":"")+idx;
-  return '<li><div class="acctop"><span>'+esc(a[0])+(cue.length>1?infoBtn(id):'')+'</span><span class="p">'+esc(a[1])+'</span></div>'+
-    (cue.length?'<div class="accstart">start '+esc(cue[0])+'</div>':"")+(cue.length>1?infoText(id,esc(cue.slice(1).join(". "))):"")+rows+'</li>';
+  var cue=a[2]?String(a[2]).split(" · "):[],id="i-a-"+(S.view==="tri"?"t":"")+idx,
+      info=HOWTO[a[0]]?howtoHTML(a[0]):(cue.length>1?esc(cue.slice(1).join(". ")):""),hold=String(a[1]).match(/×\s*(\d+)\s*s\b/);
+  return '<li><div class="acctop"><span>'+esc(a[0])+(info?infoBtn(id):'')+'</span><span class="p">'+esc(a[1])+'</span></div>'+
+    (cue.length?'<div class="accstart">start '+esc(cue[0])+'</div>':"")+(info?infoText(id,info):"")+
+    (hold?'<button class="tbtn" data-timer="'+hold[1]+'">⏱ '+hold[1]+' s hold</button>':'')+'<button class="tbtn" data-timer="75">⏱ Rest 1:15</button>'+rows+'</li>';
 }
 function liftHTML(){
   var trav=false;
@@ -1374,7 +1429,7 @@ function triSessionText(){var n=S.tweek,tn="t"+n,w=TRI_WEEKS[n-1],last=n===TRI_W
   return out;}
 function triCard(slot,day,title,sess,dl,cls,extra){var tn="t"+S.tweek,h=TRI_HOW[slot]||{};
   var how={steps:sess.st,feel:h.feel,why:h.why,total:sess.tot};
-  return runHTML(slot,dispDay(tn,day),title,sess.t,sess.u,sess.s,"",cls||"",dl,tn,"",
+  return runHTML(slot,dispDay(tn,day),title,sess.t,sess.u,sess.s,"",cls||"",dl,tn,copyWBtn(slot),
     howHTML("t-"+slot,how,(slot==="swimB"&&h.drills?'<p><b>Drills:</b> '+esc(h.drills)+'</p>':'')+(extra||"")));}
 function brickHTML(w){var tn="t"+S.tweek,b=w.brick,lg=S.runs[tn+":brickrun"]||{},run=!b.title||b.title==="Race rehearsal";
   var html=triCard("brick",TD.brick,b.title||"Long ride + run",b,"km",b.title==="Long ride"?"":"key");
@@ -1415,7 +1470,28 @@ function triLiftHTML(day){var n=S.tweek,w=TRI_WEEKS[n-1];
     '<div class="acc"><div class="lbl">Accessories'+infoBtn("i-accnote"+day)+'</div>'+
     infoText("i-accnote"+day,(day==="A"?'Pull-ups balance the bench. The leg press and step-ups build the quads and hips that steady the knee; the slow leg curl stands in for Nordic curls against hamstring strains. Keep leg work at or under 3/10 knee pain.':
       'Pulldowns balance the press. Leg extensions, hip thrusts and calf raises build the muscles that protect the knee and get you ready to run again; the Copenhagen plank guards the groin.')+' RPE 7–8, never to failure.')+
-    '<ul>'+(day==="A"?[TRI_ACC_A[0],TRI_ACC_A[1],TRI_ACC_A[2],triCore(n,"A")[2],TRI_ACC_A[3]]:triAcc(day).concat([triCore(n,"B")[2]])).map(function(a){return accHTML(a,accKey(a));}).join("")+'</ul></div></div>';}
+    '<ul>'+(day==="A"?[TRI_ACC_A[0],TRI_ACC_A[1],TRI_ACC_A[2],triCore(n,"A")[2],TRI_ACC_A[3]]:triAcc(day).concat([triCore(n,"B")[2]])).map(function(a){return accHTML(a,accKey(a));}).join("")+'</ul></div>'+copyWBtn(day)+'</div>';}
+// "Copy workout": one session as plain text, to paste into WHOOP or a notes app.
+function triDayDate(n,planned){var d=triStart(n);d.setDate(d.getDate()+DAYS7.indexOf(dispDay("t"+n,planned)));return d;}
+function triCopyText(what){var n=S.tweek,tn="t"+n,w=TRI_WEEKS[n-1];
+  var head=function(title,planned){return title+" · "+dispDay(tn,planned)+" "+fmtD(triDayDate(n,planned))+" · Tri week "+n+" ("+w.phase+")";};
+  var setsOf=function(key){return ((S.logs[key]||{}).sets||[]).map(function(st){return st&&fmtSet(st);}).filter(Boolean);};
+  if(what==="A"||what==="B"){var planned=what==="A"?TD.lift:TD.lift2,core=triCore(n,what),out=head("Gym "+what,planned),i=1;
+    out+="\nWarm-up: 5 min easy bike · single-leg balance 2 × 30 s each leg"+(what==="B"?" · band external rotation 15 each arm":"")+" · 2–3 light sets of 15–20 on the first lift";
+    triMains(n,what).forEach(function(m,k){var B=bigW(m),lg=setsOf(TBLOCK+n+":"+m.k),c=core[k];
+      out+="\n"+(i++)+". "+m.name+" — "+liftSpec(m).replace(/ @ \d+%/,"")+(B?" @ "+fmt(B)+" kg":"")+(lg.length?" (done: "+lg.join(", ")+")":"");
+      out+="\n   superset in the rests: "+c[0]+" — "+c[1].replace(/ sets? ×/," ×").replace(/ reps/,"");});
+    var acc=what==="A"?[TRI_ACC_A[0],TRI_ACC_A[1],TRI_ACC_A[2],core[2],TRI_ACC_A[3]]:triAcc("B").concat([core[2]]);
+    acc.forEach(function(a){var lg=setsOf(TBLOCK+n+":acc:"+accKey(a));
+      out+="\n"+(i++)+". "+a[0]+" — "+a[1].replace(/ sets? ×/," ×").replace(/ reps/,"")+" ("+String(a[2]).split(" · ")[0]+")"+(lg.length?" (done: "+lg.join(", ")+")":"");});
+    return out;}
+  if(what==="mob"){var mi=mobItems();return head("Mobility",triMobDay(n))+"\n"+mi.map(function(x,k){return (k+1)+". "+x.m[1]+" — "+x.m[2];}).join("\n");}
+  var sess={ride:w.runq,runq:w.runq,bike:w.bike,swimB:w.swimB,brick:w.brick,long:w.long}[what],
+      title={ride:"Ride",runq:"Run",bike:"Bike",swimB:w.swimB&&w.swimB.open?"Open-water swim":"Swim",brick:w.brick&&(w.brick.title||"Long ride + run"),long:"Run"}[what],
+      planned={ride:tday(n,"runq"),runq:tday(n,"runq"),bike:tday(n,"bike"),swimB:TD.swimB,brick:TD.brick,long:TD.long}[what];
+  if(!sess)return "";
+  return head(title,planned)+"\n"+sess.t+" "+sess.u+" · "+sess.s+"\n"+sess.st.map(function(x,k){return (k+1)+". "+x;}).join("\n")+(sess.tot?"\nTotal: "+sess.tot:"");}
+function copyWBtn(what){return '<button class="copyw" data-copyw="'+what+'" data-copyn="'+S.tweek+'" data-lbl="Copy workout">Copy workout</button>';}
 // Skipped sessions carry over: S.carry["<week>:<planned day>"] = the week it moved to (or "x" once dropped).
 // The carried session keeps its original week's content and log keys; ticking it done ticks the original day.
 function carriedInto(n){return Object.keys(S.carry).filter(function(k){return S.carry[k]===n;})
@@ -1630,6 +1706,8 @@ app.addEventListener("click",function(e){
   else if(b.dataset.ride){var rk=S.week+":"+b.dataset.ride;if(S.ride[rk])delete S.ride[rk];else S.ride[rk]=true;persist();render();}
   else if(b.dataset.indoor){var ik=S.week+":"+b.dataset.indoor;if(S.indoor[ik])delete S.indoor[ik];else S.indoor[ik]=true;persist();render();}
   else if(b.dataset.fri){S.fri[S.week]=b.dataset.fri;persist();render();}
+  else if(b.dataset.copyw){var cw=b.dataset.copyw;copyText(withWeek(+b.dataset.copyn,function(){return triCopyText(cw);}),b);}
+  else if(b.dataset.timer){Timer.start(+b.dataset.timer);}
   else if(b.dataset.skip){S.carry[S.tweek+":"+b.dataset.skip]=S.tweek+1;persist();render();}
   else if(b.dataset.unskip){delete S.carry[S.tweek+":"+b.dataset.unskip];persist();render();}
   else if(b.dataset.cskip){S.carry[b.dataset.cskip]=S.tweek+1;persist();render();}
@@ -1657,6 +1735,50 @@ app.addEventListener("click",function(e){
   else if(b.dataset.act==="import"){var fi=document.getElementById("csvfile");if(fi)fi.click();}
   else if(b.dataset.act==="reset"){if(confirm("Clear all logged runs and sets? Your maxes stay.")){S.logs={};S.runs={};persist();render();}}
 });
+// ---------- timer: floating button + panel, outside #app so re-renders never reset it ----------
+// Countdown (rest periods, holds) or stopwatch. Uses an end time rather than counting ticks, so it stays right
+// after the phone locks; beeps and vibrates (where the phone allows) when a countdown ends.
+const Timer=(function(){
+  var el=document.getElementById("timer"),open=false,mode="down",dur=90,endAt=0,startAt=0,left=90*1000,run=false,done=false,tick=null,ac=null;
+  var PRESETS=[[20,"0:20"],[30,"0:30"],[45,"0:45"],[60,"1:00"],[90,"1:30"],[120,"2:00"],[180,"3:00"]];
+  function mmss(ms){var t=Math.max(0,Math.round(ms/1000)),m=Math.floor(t/60),s=t%60;return m+":"+(s<10?"0":"")+s;}
+  function now(){return Date.now();}
+  function value(){if(mode==="up")return run?now()-startAt:left;return run?endAt-now():left;}
+  function beep(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();[0,0.35,0.7].forEach(function(t){
+      var o=ac.createOscillator(),g=ac.createGain();o.frequency.value=880;o.connect(g);g.connect(ac.destination);
+      g.gain.setValueAtTime(0.25,ac.currentTime+t);g.gain.exponentialRampToValueAtTime(0.001,ac.currentTime+t+0.25);
+      o.start(ac.currentTime+t);o.stop(ac.currentTime+t+0.3);});}catch(e){}
+    try{if(navigator.vibrate)navigator.vibrate([250,120,250,120,250]);}catch(e){}}
+  function unlock(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==="suspended")ac.resume();}catch(e){}}
+  function loop(){if(run&&mode==="down"&&endAt-now()<=0){run=false;left=0;done=true;beep();}draw();
+    if(run){clearTimeout(tick);tick=setTimeout(loop,250);}}
+  function start(sec){unlock();if(sec!=null){mode="down";dur=sec;left=sec*1000;}
+    done=false;if(mode==="down"){if(left<=0)left=dur*1000;endAt=now()+left;}else startAt=now()-left;run=true;loop();}
+  function pause(){if(!run)return;left=value();run=false;clearTimeout(tick);draw();}
+  function reset(){run=false;clearTimeout(tick);done=false;left=mode==="down"?dur*1000:0;draw();}
+  function draw(){var v=mmss(value());
+    var fab='<button class="tfab'+(run?' run':'')+(done?' done':'')+'" data-t="toggle" aria-label="Timer">'+(run||done||left!==(mode==="down"?dur*1000:0)?(done?"Done":v):"⏱")+'</button>';
+    if(!open){el.innerHTML=fab;return;}
+    el.innerHTML=fab+'<div class="tpanel">'+
+      '<div class="tmodes"><button class="arrbtn'+(mode==="down"?' on':'')+'" data-t="down">Countdown</button><button class="arrbtn'+(mode==="up"?' on':'')+'" data-t="up">Stopwatch</button>'+
+      '<button class="tclose" data-t="toggle" aria-label="Close">✕</button></div>'+
+      '<div class="tbig'+(done?' done':'')+'">'+(done?"Time!":v)+'</div>'+
+      (mode==="down"?'<div class="tpre">'+PRESETS.map(function(p){return '<button class="arrbtn'+(dur===p[0]&&!run?' on':'')+'" data-t="p'+p[0]+'">'+p[1]+'</button>';}).join("")+'</div>'+
+        '<div class="tpre"><button class="arrbtn" data-t="m15">−15 s</button><button class="arrbtn" data-t="a15">+15 s</button></div>':'')+
+      '<div class="tctl">'+(run?'<button class="tgo" data-t="pause">Pause</button>':'<button class="tgo" data-t="start">'+(done?'Again':'Start')+'</button>')+
+      '<button class="arrbtn" data-t="reset">Reset</button></div></div>';}
+  el.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;var t=b.dataset.t;
+    if(t==="toggle"){open=!open;if(done&&!open){done=false;reset();}}
+    else if(t==="down"||t==="up"){if(mode!==t){run=false;clearTimeout(tick);mode=t;done=false;left=t==="down"?dur*1000:0;}}
+    else if(t==="start")start(done?dur:null);
+    else if(t==="pause")pause();
+    else if(t==="reset")reset();
+    else if(t==="a15"||t==="m15"){var d=t==="a15"?15:-15;if(run){endAt=Math.max(now()+1000,endAt+d*1000);}else{dur=Math.max(5,dur+d);left=dur*1000;done=false;}}
+    else if(t&&t.charAt(0)==="p"){dur=+t.slice(1);run=false;clearTimeout(tick);done=false;left=dur*1000;}
+    draw();});
+  document.addEventListener("visibilitychange",function(){if(!document.hidden)loop();});
+  draw();
+  return {start:function(sec){open=true;start(sec);}};})();
 render();
 </script>
 </body>
