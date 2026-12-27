@@ -280,6 +280,7 @@
   .tfab{bottom:calc(76px + env(safe-area-inset-bottom))}
   .tpanel{bottom:calc(138px + env(safe-area-inset-bottom))}
   .daytools{margin-top:18px}
+  .chkfirst{font-size:10px;font-weight:600;color:var(--amber);border:1px solid rgba(251,191,36,.4);border-radius:5px;padding:1px 5px;margin-left:4px;vertical-align:1px}
   .ss{margin-top:14px;padding:12px 12px 4px;border-radius:14px;background:rgba(255,255,255,.025);border:1px solid var(--line)}
   .ss.prep{border-color:rgba(52,211,153,.3);background:rgba(52,211,153,.05)}
   .ssh{font-size:13px;font-weight:700;color:var(--ink)}
@@ -604,24 +605,53 @@ const MOB=[
  ["End-range strength","Adductor squeeze, foam roller","5 × 5 s","On your back, knees bent, foam roller across between the knees. Squeeze hard for 5 s, relax. No roller to hand? Stack both fists between the knees. Strengthens the groin against strains.",2],
  ["Finish","Legs up the wall","2 min","Slow breathing on the mat. You're done when your breathing has settled.",2]];
 function raceView(){return S.view==="tri"?S.tweek===TRI_WEEKS.length:S.week===RACE_WEEK;}
-function mobItems(){return MOB.map(function(m,i){return{m:m,i:i};}).filter(function(x){return !(raceView()&&x.m[5]);});}
+// Triathlon block: the weekly session is a full rehab and stability routine for the neck, shoulder blades, core,
+// right knee, flat feet and right wrist (hypermobile, so control rather than stretch). Logged as "<week>:rh:<i>".
+// [section, exercise, dose, how-to, minutes, (unused), needs an assessment first]
+const REHAB=[
+ ["Mobility & release","Thoracic foam rolling","90 s","Roller across your mid-back, hands behind your head, hips on the floor. Roll slowly from mid to upper back, pausing on stiff spots and gently arching over the roller. Never on the lower back.",1.5],
+ ["Mobility & release","Peanut ball release","60 s each side","Peanut ball either side of the spine, between the spine and shoulder blade, lying on your back or leaning on a wall. Small movements, pause on tender spots and breathe. It should ease, not hurt.",2],
+ ["Mobility & release","Quadriceps foam rolling","60 s each leg","Face down with the roller under the front of the thigh. Slow passes from hip to just above the knee — not over the kneecap.",2],
+ ["Mobility & release","Calf foam rolling","45 s each leg","Roller under the calf, other leg crossed on top for more pressure. Slow passes, turning the leg slightly in and out.",1.5],
+ ["Neck & shoulder blades","Chin nods","3 × 8, 5 s hold","Lie on your back, head on a folded towel. Gently nod as if saying \u201cyes\u201d, drawing the chin in without lifting the head. Hold 5 s. You should feel the front of the neck working, never strain.",3],
+ ["Neck & shoulder blades","Foam roller wall slides","3 × 12","Forearms on a foam roller against the wall, little fingers toward the wall. Push gently into the wall and roll your arms up into a Y, shoulders staying down. Slowly back.",3],
+ ["Neck & shoulder blades","Prone Y-T-W raises","2 × 6 each position","Face down on the mat, forehead on a towel. Lift your arms into a Y (thumbs up), then a T, then a W, squeezing the shoulder blades down and back. Hold 2 s each. Small, controlled lifts.",3],
+ ["Neck & shoulder blades","Supine serratus punches","3 × 12","On your back, arms straight up toward the ceiling. Reach your hands higher by lifting your shoulder blades off the floor, then let them sink back. Elbows stay straight, no weight on the wrist.",3],
+ ["Core & spine","Dead bugs","3 × 10 each side","Lower back pressed into the floor, arms up, knees at 90° over the hips. Breathe out as you slowly lower the opposite arm and leg, without the back arching. Return and switch.",4],
+ ["Core & spine","Modified side planks","3 × 20 s each side","On your forearm and knees, elbow under the shoulder. Lift your hips into a straight line from head to knees and breathe steadily.",3],
+ ["Core & spine","Glute bridges","3 × 15","On your back, knees bent, feet flat hip-width. Squeeze your glutes and lift your hips to a straight line from knees to shoulders. Pause 1 s, lower slowly. Ribs down, no arching.",3],
+ ["Knee & hip","Shallow wall sits","3 × 30 s","Back against the wall, slide down only to a quarter squat — knees well above 90°. Knees over your toes, weight in your heels. Pain no more than 3/10.",3],
+ ["Knee & hip","Side-lying hip abduction","3 × 12 each side","On your side, bottom knee bent, top leg straight and slightly behind you, toes pointing forward. Lift the top leg to about 30–40°, pause, lower slowly. Don't roll backwards.",4],
+ ["Knee & hip","Supported single-leg hip hinge","3 × 8 each side","Hold a chair. Standing on one leg with the knee slightly bent, hinge at the hips as the other leg reaches back, back flat. Return tall. Only once your knee instability has been assessed — skip it until then.",4,0,1],
+ ["Ankle & foot","Calf raises","3 × 15","Fingertips on the wall. Rise up through the big toe, pause, then lower slowly over 2–3 s. Don't let the ankles roll outward.",2.5],
+ ["Ankle & foot","Tibialis raises","2 × 15","Back against the wall, heels about a foot away. Lift your toes toward your shins, then lower slowly.",1.5],
+ ["Ankle & foot","Short-foot exercise","2 × 10, 5 s hold","Seated, foot flat. Without curling your toes, draw the ball of the foot toward the heel so the arch lifts. Hold 5 s. This is for your flat feet.",2],
+ ["Wrist","Wrist isometrics","5 × 10 s each direction","Forearm on a table, wrist straight. Press the hand up, down and side to side into your other hand without letting it move. Gentle. Only once your right wrist has been assessed — possible TFCC or ligament injury.",3,0,1],
+ ["Wrist","Gentle grip strengthening","2 × 15","Squeeze a soft sponge or rolled towel for 2 s, release slowly. Only once your right wrist has been assessed.",2,0,1]];
+function mobList(){return S.view==="tri"?REHAB:MOB;}
+function mobSeg(){return S.view==="tri"?"rh":"mob";}
+function mobItems(){return mobList().map(function(m,i){return{m:m,i:i};}).filter(function(x){return !(raceView()&&x.m[5]);});}
+function rehabStage(n){var r=n-3;return r<=4?"Rehab weeks 1–4: fewer sets is fine while you learn the movements. Get the technique right first.":
+  r<=8?"Rehab weeks 5–8: add 2–3 reps, or 5–10 s to each hold.":"Rehab weeks 9–12: add a light band or weight where it makes sense. After 12 weeks these move into your gym sessions.";}
 function mobHTML(){
   var tri=S.view==="tri";if(!tri&&S.week<MOB_FROM)return "";
-  var items=mobItems(),done=items.filter(function(x){return S.mob[K()+":mob:"+x.i];}).length,
+  var items=mobItems(),done=items.filter(function(x){return S.mob[K()+":"+mobSeg()+":"+x.i];}).length,
       mins=items.reduce(function(a,x){return a+x.m[4];},0),open=S.mobOpen!==false,sec="";
-  var h='<div class="day mob"><div class="mobhead"><div><div class="dhead" style="margin:0">'+(tri?dispDay(curN(),triMobDay(S.tweek)):((!moveMap(S.week)&&ovr(S.week).mobLabel)||mobDay(S.week)))+' · Mobility</div>'+
-    '<div class="rspec">~'+mins+' min · hips, hamstrings, calves</div><div class="accstart">kit: yoga mat · foam roller · ball · a wall</div></div>'+
+  var h='<div class="day mob"><div class="mobhead"><div><div class="dhead" style="margin:0">'+(tri?dispDay(curN(),triMobDay(S.tweek)):((!moveMap(S.week)&&ovr(S.week).mobLabel)||mobDay(S.week)))+(tri?' · Rehab & stability':' · Mobility')+'</div>'+
+    (tri?'<div class="rspec">~'+Math.round(mins)+' min · neck, shoulder blades, core, knee, feet, wrist</div><div class="accstart">kit: foam roller · peanut ball · wall · chair · mat</div></div>':
+    '<div class="rspec">~'+mins+' min · hips, hamstrings, calves</div><div class="accstart">kit: yoga mat · foam roller · ball · a wall</div></div>')+
     '<div class="rt" style="color:var(--green)">'+done+'<small>/'+items.length+'</small></div></div>'+
     '<div class="bar"><div style="width:'+Math.round(done/items.length*100)+'%"></div></div>'+
+    (tri?'<div class="rnote">Controlled movement, not maximum range.'+infoBtn("i-rh")+infoText("i-rh",'With hypermobility you don\'t need more flexibility; you need strength and control through the range you already have. Never to failure. '+esc(rehabStage(S.tweek))+' Items marked <b>check first</b> wait until a physio or doctor has looked at that joint.')+'</div>':
     '<div class="rnote">Stretch to about 4–5 out of 10, never into pain.'+infoBtn("i-mob")+
     infoText("i-mob",'Breathe out into each hold, no bouncing. If an area is freshly strained, skip it this week.'+
-    (raceView()?' <b>Race week:</b> the bridge walkouts and slow calf lowers are dropped, so nothing leaves you sore before Sunday.':''))+'</div>'+
+    (raceView()?' <b>Race week:</b> the bridge walkouts and slow calf lowers are dropped, so nothing leaves you sore before Sunday.':''))+'</div>')+
     '<button class="copybtn" data-act="mobopen">'+(open?'Hide routine ▲':'Show routine ▼')+'</button>';
-  if(open){h+='<div class="moblist">';items.forEach(function(x){var m=x.m,on=!!S.mob[K()+":mob:"+x.i];
+  if(open){h+='<div class="moblist">';items.forEach(function(x){var m=x.m,on=!!S.mob[K()+":"+mobSeg()+":"+x.i];
       if(m[0]!==sec){sec=m[0];h+='<div class="lbl mobsec">'+esc(sec)+'</div>';}
-      h+='<div class="mobrow'+(on?' done':'')+'"><button class="chk '+(on?'on':'')+'" data-mob="'+x.i+'" data-mobk="'+K()+'" aria-label="Mark '+esc(m[1])+' done">'+(on?'✓':'')+'</button>'+
-        '<div class="mobtxt"><div class="mobtop"><span class="mobname">'+esc(m[1])+infoBtn("i-mc"+x.i)+'</span><span class="p">'+esc(m[2])+'</span></div>'+
-        infoText("i-mc"+x.i,esc(m[3]))+'</div></div>';});
+      h+='<div class="mobrow'+(on?' done':'')+'"><button class="chk '+(on?'on':'')+'" data-mob="'+x.i+'" data-mobk="'+K()+':'+mobSeg()+'" aria-label="Mark '+esc(m[1])+' done">'+(on?'✓':'')+'</button>'+
+        '<div class="mobtxt"><div class="mobtop"><span class="mobname">'+esc(m[1])+(m[6]?' <span class="chkfirst">check first</span>':'')+infoBtn("i-mc"+(tri?"r":"")+x.i)+'</span><span class="p">'+esc(m[2])+'</span></div>'+
+        infoText("i-mc"+(tri?"r":"")+x.i,esc(m[3]))+'</div></div>';});
     h+='</div>';}
   return h+(tri?copyWBtn("mob"):"")+'</div>';}
 
@@ -779,11 +809,11 @@ function trailSess(n){
 function triSat(n){return S.sat&&S.sat[n]==="trail"&&n<TRI_WEEKS.length?"trail":"ride";}
 function triSched(n){var last=n===TRI_WEEKS.length;return TRI_SCHED.map(function(s){
   var d=s[0],k=s[3],w=triWE(n,k),pushed=triEff(n,k)<n?" · from week "+triEff(n,k):"",row=(function(){
-  if(k==="lift2"&&last)return [d,"Mobility","light, race week","mob","var(--green)"];
+  if(k==="lift2"&&last)return [d,"Rehab & stability","light, race week","mob","var(--green)"];
   if(k==="lift"&&last)return [d,"Gym A — light","race week",k,"var(--amber)"];
   if(k==="runq"&&w.runq.ride)return [d,"Ride","no running yet — knee","ride","var(--green)"];
   if(k==="runq"&&triEff(n,k)>=9)return [d,"Run",w.runq.s,"runq","var(--sky)"];
-  if(k==="cf"&&n<=CF_LAST&&triWed(n)!=="cf")return [d,"Mobility","~40 min, instead of CrossFit","mob","var(--green)"];
+  if(k==="cf"&&n<=CF_LAST&&triWed(n)!=="cf")return [d,"Rehab & stability","~50 min, instead of CrossFit","mob","var(--green)"];
   if(k==="cf"&&triWed(n)!=="cf")return [d,"Bike",w.bike.s,"bike","var(--green)"];
   if(k==="swimB"&&w.swimB.open)return [d,"Swim · open water","with a buddy","swimB","var(--sky)"];
   if(k==="brick"&&last)return [d,"Rest","pack the bag, check the bike",null,"var(--ink4)"];
@@ -792,8 +822,8 @@ function triSched(n){var last=n===TRI_WEEKS.length;return TRI_SCHED.map(function
   if(k==="brick")return [d,"Long ride + run",w.brick.s,"brick","var(--green)"];
   if(k==="long"&&last)return [d,"RACE — MetaSprint XL","1.5 / 40 / 10","long","var(--red)"];
   var mobSun=triMobDay(n)==="Sun";
-  if(k==="long"&&!w.long)return mobSun?[d,"Mobility","~40 min","mob","var(--green)"]:[d,"Rest","mobility moved to "+tday(n,"bike"),null,"var(--ink4)"];
-  if(k==="long")return [d,mobSun?"Run + mobility":"Run",w.long.s,"long","var(--green)"];
+  if(k==="long"&&!w.long)return mobSun?[d,"Rehab & stability","~50 min","mob","var(--green)"]:[d,"Rest","rehab moved to "+tday(n,"bike"),null,"var(--ink4)"];
+  if(k==="long")return [d,mobSun?"Run + rehab":"Run",w.long.s,"long","var(--green)"];
   return s.slice(0,5);})();
   if(pushed&&row[3])row[2]=(row[2]||"")+pushed;
   return row.concat([k]);}).map(function(r,i,rows){
@@ -1129,7 +1159,7 @@ function stats(){
   st.mobility=WEEKS.filter(function(w){if(w.n<MOB_FROM)return false;var n=0,c=0;
     MOB.forEach(function(m,i){if(w.n===RACE_WEEK&&m[5])return;n++;if(S.mob[BLOCK+w.n+":mob:"+i])c++;});return c>=Math.ceil(n*0.75);}).length+
     TRI_WEEKS.filter(function(w){var n=0,c=0;
-    MOB.forEach(function(m,i){if(w.n===TRI_WEEKS.length&&m[5])return;n++;if(S.mob[TBLOCK+w.n+":mob:"+i])c++;});return c>=Math.ceil(n*0.75);}).length;
+    REHAB.forEach(function(m,i){n++;if(S.mob[TBLOCK+w.n+":rh:"+i]||S.mob[TBLOCK+w.n+":mob:"+i])c++;});return c>=Math.ceil(n*0.75);}).length;
   // a week "counts" with 4+ sessions ticked; streak = consecutive counted weeks ending at the latest one
   var done=function(pre){return SCHED.filter(function(x){return !!S.sessions[pre+x[0]];}).length>=4;};
   var seq=OLD_WEEKS.map(function(w){return done(w.n+":");}).concat(WEEKS.map(function(w){return done(BLOCK+w.n+":");}))
@@ -1335,8 +1365,8 @@ function buildCSV(){
       sets.forEach(function(st,si){if(st&&((st.w!=null&&st.w!=="")||(st.r!=null&&st.r!=="")))rows.push(["Accessory",wk,liftDay(wk),a[0],si+1,st.w||"",st.r||"","","","",key]);});});
   }
   Object.keys(S.sessions).forEach(function(key){if(S.sessions[key])rows.push(["Session","","","","","","","","","yes",key]);});
-  Object.keys(S.mob).forEach(function(key){if(!S.mob[key])return;var tri=key.indexOf(TBLOCK)===0,p=key.slice((tri?TBLOCK:BLOCK).length).split(":"),it=MOB[+p[2]];
-    rows.push(["Mobility",tri?"T"+p[0]:p[0],tri?dispDay("t"+p[0],"Mon"):mobDay(+p[0]),it?it[1]:"","","","","","","yes",key]);});
+  Object.keys(S.mob).forEach(function(key){if(!S.mob[key])return;var tri=key.indexOf(TBLOCK)===0,p=key.slice((tri?TBLOCK:BLOCK).length).split(":"),it=(p[1]==="rh"?REHAB:MOB)[+p[2]];
+    rows.push(["Mobility",tri?"T"+p[0]:p[0],tri?dispDay("t"+p[0],triMobDay(+p[0])):mobDay(+p[0]),it?it[1]:"","","","","","","yes",key]);});
   for(var cw=1;cw<=WEEKS.length;cw++){var cl=S.runs[cw+":cf"]||{};if(cl.min||cl.note)rows.push(["CrossFit",cw,dispDay(cw,"Fri"),cl.note||"","","","","",cl.min||"","",cw+":cf"]);
     var xl=S.runs[cw+":xt"]||{};if(xl.min||xl.note)rows.push(["Easy cardio",cw,dispDay(cw,"Wed"),xl.note||"","","","","",xl.min||"","",cw+":xt"]);}
   // Triathlon block: week column reads T1–T15.
@@ -1583,8 +1613,8 @@ function triSessionText(){var n=S.tweek,tn="t"+n,w=TRI_WEEKS[n-1],last=n===TRI_W
   if(triSat(n)==="trail")out+=triSessLine(tn,"trail",dispDay(tn,TD.brick)+" · Trail run",trailSess(n),"km");
   else if(wr.brick&&!last)out+=triSessLine(tn,"brick",dispDay(tn,TD.brick)+" · "+(wr.brick.title||"Long ride + run"),wr.brick,"km");
   if(wl.long&&!last)out+=triSessLine(tn,"long",dispDay(tn,TD.long)+" · Run",wl.long,"km");
-  var mi=mobItems(),md=mi.filter(function(x){return S.mob[K()+":mob:"+x.i];}).length;
-  out+="\n  "+dispDay(tn,triMobDay(n))+" · Mobility — ~"+mi.reduce(function(a,x){return a+x.m[4];},0)+" min, routine in the app · "+md+"/"+mi.length+" done";
+  var mi=mobItems(),md=mi.filter(function(x){return S.mob[K()+":rh:"+x.i];}).length;
+  out+="\n  "+dispDay(tn,triMobDay(n))+" · Rehab & stability — ~"+mi.reduce(function(a,x){return a+x.m[4];},0)+" min, routine in the app · "+md+"/"+mi.length+" done";
   if(last)out+="\n  "+dispDay(tn,"Sun")+" · RACE — "+TRI.name+" XL";
   out+=triGymText(n,"A");if(!last)out+=triGymText(n,"B");
   var sk=triSched(n).filter(function(r){return r[3]&&S.skipw[n+":"+r[5]];});
@@ -1618,7 +1648,7 @@ function triWedHTML(){var n=S.tweek,tn="t"+n,w=triWE(n,"cf"),day=dispDay(tn,tday
   var c=triWed(n);
   var sel='<div class="frisel"><span class="hint">'+day+' · your choice</span>'+
     '<button class="arrbtn'+(c==="cf"?' on':'')+'" data-tue="cf">CrossFit</button>'+
-    '<button class="arrbtn'+(c==="bike"?' on':'')+'" data-tue="bike">Skip → mobility</button></div>';
+    '<button class="arrbtn'+(c==="bike"?' on':'')+'" data-tue="bike">Skip → rehab</button></div>';
   sel+=cfCountHTML(n);
   if(c==="cf")return sel+minCard(tn+":cf",day+' · CrossFit','class','','',
     n<=4?"Knee: skip jumping, running, lunges and deep loaded squats for now. Upper body, rower, bike and core are all fine.":n<=8?"Knee: still no box jumps or running workouts. Everything else as it feels.":"",'',"WOD");
@@ -1652,7 +1682,8 @@ function triCopyText(what){var n=S.tweek,tn="t"+n,w=TRI_WEEKS[n-1],base={A:"lift
           out+="\n"+lab+it.name+" — "+liftSpec(it).replace(/ @ \d+%/,"")+(B?" @ "+fmt(B)+" kg":"")+(lg2.length?" (done: "+lg2.join(", ")+")":"");}});});
     return out;}
   if(what==="trail")return head("Trail run",TD.brick)+"\n"+trailSess(n).t+" min · "+trailSess(n).s+"\n"+trailSess(n).st.map(function(x,k){return (k+1)+". "+x;}).join("\n");
-  if(what==="mob"){var mi=mobItems();return head("Mobility",triMobDay(n))+"\n"+mi.map(function(x,k){return (k+1)+". "+x.m[1]+" — "+x.m[2];}).join("\n");}
+  if(what==="mob"){var mi=mobItems(),sec="",out2=head("Rehab & stability",triMobDay(n));
+    mi.forEach(function(x,k){if(x.m[0]!==sec){sec=x.m[0];out2+="\n"+sec+":";}out2+="\n"+(k+1)+". "+x.m[1]+" — "+x.m[2]+(x.m[6]?" (only after it's been assessed)":"");});return out2;}
   var sess={ride:w.runq,runq:w.runq,bike:w.bike,swimB:w.swimB,brick:w.brick,long:w.long}[what],
       title={ride:"Ride",runq:"Run",bike:"Bike",swimB:w.swimB&&w.swimB.open?"Open-water swim":"Swim",brick:w.brick&&(w.brick.title||"Long ride + run"),long:"Run"}[what],
       planned={ride:tday(n,"runq"),runq:tday(n,"runq"),bike:tday(n,"bike"),swimB:TD.swimB,brick:TD.brick,long:TD.long}[what];
@@ -1694,7 +1725,7 @@ function todayTabHTML(n,groups,rows,td,isNow,d2r){
       '<div class="tact"><button class="donebtn'+(dn?' on':'')+'" data-sess="'+r[5]+'">'+(dn?'✓ Done':'Mark done')+'</button>'+
       (sk?'<button class="skipb" data-unskip="'+r[6]+'">Undo skip</button>':(!dn&&r[6]&&n<TRI_WEEKS.length?'<button class="skipb" data-skip="'+r[6]+'">Skip</button>':''))+'</div></div>'+
       (sk?'<div class="rnote">Skipped — it moves to next week in place of next week’s session.</div>':(g?g.html:''));}
-  else body='<div class="todayh"><div><div class="tlbl">Today</div><div class="ttitle">Rest day</div><div class="tsub">Recover, eat well, sleep. Mobility is always fine.</div></div></div>';
+  else body='<div class="todayh"><div><div class="tlbl">Today</div><div class="ttitle">Rest day</div><div class="tsub">Recover, eat well, sleep.</div></div></div>';
   var i=DAYS7.indexOf(td),nx=rows[i+1];
   var next=nx?'<button class="nextup" data-goday="'+nx[0]+'"><span class="tlbl">Tomorrow</span><span style="color:'+(nx[4]||'inherit')+'">'+esc(nx[1])+'</span><span class="dc">›</span></button>':'';
   return head+body+next+shortNote("i-wnote",TRI_WEEKS[n-1].note,n>=4&&n<=8?kneeRulesHTML():"","margin-top:16px");}
@@ -1763,8 +1794,8 @@ function renderTri(){
     '<p>The 40 km is the longest part of the race and has the cut-off, and riding is the kindest sport for the knee right now. Saturday\'s long ride builds to 2 h 30 with race-effort blocks; Tuesdays are easy rides until running returns. Keep the gears light and check your saddle height: a saddle that\'s too low is a common cause of knee pain on the bike.</p>'+
     '<h4>CrossFit</h4>'+
     '<p>All 10 classes on your pass fit before it ends on 18 Feb: Fridays, except in the Christmas and New Year weeks, when the class moves to Tuesday (22 and 29 Dec) and the ride moves to the holiday. The last class is Fri 12 Feb. The CrossFit card counts how many you\'ve used and warns you if you fall behind. Until the knee is solid, skip the jumping, running and deep loaded squats; everything else is fine. If you skip a class, that week\'s mobility moves onto that day. From week 11 Friday is an easy ride, so your legs are fresh for Saturday.</p>'+
-    '<h4>Mobility, every week</h4>'+
-    '<p>Not optional: the ~40 min routine is on Sunday, or on the CrossFit day in a week you skip the class (Wednesday in race week). Stretching on its own doesn\'t prevent injuries, but the routine also has the strength work that does protect against strains (bridge walkouts, slow calf lowers, the groin squeeze), and range in the hips, hamstrings and calves matters for holding a position on the bike. Finishing every exercise ticks the day off for you.</p>'+
+    '<h4>Rehab & stability, every week</h4>'+
+    '<p>Not optional: a 45–60 min session on Sunday, or on the CrossFit day in a week you skip the class (Wednesday in race week, lighter). It works in six parts: release work for the upper back, shoulder blades, quads and calves; neck and shoulder-blade stability; core; knee and hip control; ankle and foot strength for flat feet; and wrist control. Because you\'re hypermobile, the aim is <span class="a">control, not more range</span>, and nothing goes to failure. The single-leg hinge and the wrist exercises are marked <b>check first</b>: leave them out until a physio or doctor has assessed your knee and right wrist. Once a week is less effective than little and often, so if you have 10 spare minutes on another day, the neck and shoulder-blade part is the one to repeat. Finishing every exercise ticks the day off for you.</p>'+
     '<h4>Easy most of the time</h4>'+
     '<p>About 80% of your training should be easy, with the hard work kept to a couple of sessions. In studies of endurance athletes, including recreational triathletes, that gives equal or better results than lots of moderately hard training.</p>'+
     '<h4>The run, and a backup plan</h4>'+
@@ -1926,12 +1957,12 @@ app.addEventListener("click",function(e){
     if(!picked)picked=d;else if(picked===d)picked=null;else{swapDays(curN(),picked,d);picked=null;}
     render();}
   else if(b.dataset.sess){var k=K()+":"+b.dataset.sess;if(S.sessions[k])delete S.sessions[k];else S.sessions[k]=true;persist();render();}
-  else if(b.dataset.mob){var mpre=b.dataset.mobk||K(),mk=mpre+":mob:"+b.dataset.mob;
+  else if(b.dataset.mob){var mpre=b.dataset.mobk||(K()+":mob"),mk=mpre+":"+b.dataset.mob;
     if(S.mob[mk])delete S.mob[mk];
     else{S.mob[mk]=true;
-      if(S.view==="tri"&&mobItems().every(function(x){return S.mob[mpre+":mob:"+x.i];})){var mw=+mpre.slice(TBLOCK.length),md=triMobDay(mw);
-        if(triSched(mw).some(function(r){return r[0]===md&&r[3]==="mob";}))S.sessions[mpre+":"+md]=true;}
-      if(S.view!=="tri"&&mobItems().every(function(x){return S.mob[K()+":mob:"+x.i];})){var mt=ovr(S.week).mobTick;S.sessions[mt?BLOCK+mt[0]+":"+mt[1]:K()+":Mon"]=true;}} // finishing the routine ticks Monday
+      if(S.view==="tri"&&mobItems().every(function(x){return S.mob[mpre+":"+x.i];})){var mw=parseInt(mpre.slice(TBLOCK.length),10),md=triMobDay(mw);
+        if(triSched(mw).some(function(r){return r[0]===md&&r[3]==="mob";}))S.sessions[TBLOCK+mw+":"+md]=true;}
+      if(S.view!=="tri"&&mobItems().every(function(x){return S.mob[mpre+":"+x.i];})){var mt=ovr(S.week).mobTick;S.sessions[mt?BLOCK+mt[0]+":"+mt[1]:K()+":Mon"]=true;}} // finishing the routine ticks Monday
     persist();render();}
   else if(b.dataset.act==="mobopen"){S.mobOpen=!(S.mobOpen!==false);persist();render();}
   else if(b.dataset.act==="copyweek"){copyText(S.view==="old"?oldSessionText():S.view==="tri"?triSessionText():sessionText(),b);}
