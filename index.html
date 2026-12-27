@@ -817,13 +817,18 @@ const TRI_ACC_A=[
  ["Pull-up","3 sets × 6–8 reps","BW · band-assist or the assisted pull-up machine · matches the bench (1:1 push–pull) and builds your swim pull",0],
  ["Leg press (machine)","3 sets × 10 reps","~80–100kg · feet mid-platform, lower only as far as feels solid · pain ≤3/10",7],
  ["Dumbbell step-up, low box","3 sets × 8 reps each leg","BW, then light dumbbells · lower slowly, knee tracks over the toes · raise the box as it feels solid",2],
- ["Lying or seated leg curl (machine)","3 sets × 10 reps","~25–35kg · lower over 3 s — the slow lowering is what protects against hamstring strains",3]];
+ ["Lying or seated leg curl (machine)","3 sets × 10 reps","~25–35kg · lower over 3 s — the slow lowering is what protects against hamstring strains",3],
+ // Arms: a biceps/triceps superset to finish each gym day (alternate sets, ~60 s rest after each pair).
+ ["Dumbbell biceps curl","3 sets × 10–12 reps","~10–12kg each hand · superset with the pushdown",8],
+ ["Cable triceps pushdown","3 sets × 10–12 reps","~20–25kg · rope or bar · superset with the curl",9]];
 const TRI_ACC_B=[
  ["Lat pulldown (machine)","3 sets × 12 reps","~45kg · higher reps for back work · matches the press",10],
  ["Leg extension (machine)","3 sets × 12 reps","light, slow, pain-free range only · strong quads protect the knee",11],
  ["Barbell hip thrust","3 sets × 10 reps","~40–60kg · pad on the bar · glutes and hips keep the knee lined up",12],
  ["Calf raise machine","3 sets × 12 reps","seated or standing · achilles insurance for the run return",13],
- ["Copenhagen plank","2 sets × 20 s each side","knee on a bench first, then the foot · groin, your other strain spot",14]];
+ ["Copenhagen plank","2 sets × 20 s each side","knee on a bench first, then the foot · groin, your other strain spot",14],
+ ["Incline dumbbell curl","3 sets × 12 reps","~8–10kg each hand · bench at about 60° · superset with the overhead extension",16],
+ ["Overhead cable triceps extension","3 sets × 12 reps","~15–20kg · rope · superset with the curl",17]];
 function triAcc(day){return day==="A"?TRI_ACC_A:TRI_ACC_B;}
 // Core, fitted into the hour: the first two are done in the rest between sets of the two main lifts (paired in order),
 // so they cost no extra time; gym B ends with a carry. Each trains the trunk to resist movement — extension (dead bug,
@@ -1430,6 +1435,10 @@ const HOWTO={
  "Barbell row":["Hold the bar with an overhand grip, hands just outside your legs.","Hinge forward to about 45°, knees soft, back flat.","Pull the bar to your lower ribs, elbows driving back.","Lower under control to straight arms.","Breathe out as you pull.","Fault to avoid: standing up or jerking with the hips to move the bar."],
  "Single-arm dumbbell row":["Put one hand and the same-side knee on a bench, back flat, dumbbell in the other hand.","Pull the dumbbell toward your hip, elbow close to your body.","Squeeze your shoulder blade at the top, then lower slowly.","Do all reps, then switch arms.","Fault to avoid: twisting your trunk to lift the weight."],
  "Calf raise":["Stand on the edge of a step with your heels hanging off, holding something for balance.","Lower your heels slowly until you feel a stretch.","Rise as high as you can, pause 1 s.","Lower over 2–3 s.","Fault to avoid: bouncing at the bottom."],
+ "Dumbbell biceps curl":["Stand tall with a dumbbell in each hand, arms straight, palms facing forward.","Pin your elbows to your sides — they stay there the whole set.","Curl the weights up by bending at the elbow until your forearms are vertical. Squeeze at the top.","Lower slowly over 2–3 s to fully straight arms.","Breathe out as you curl.","Fault to avoid: swinging your body or letting the elbows drift forward."],
+ "Cable triceps pushdown":["Set a rope or bar on a high cable. Stand close, feet hip-width, slight forward lean.","Elbows tucked into your sides, forearms roughly parallel to the floor to start.","Push down until your arms are straight; with a rope, pull the ends apart at the bottom.","Squeeze the back of your arms for a second, then let the handle rise slowly back to the start.","Only your forearms move — upper arms stay still.","Fault to avoid: shoulders rolling forward or elbows flaring out."],
+ "Incline dumbbell curl":["Set a bench to about 60°. Sit back with a dumbbell in each hand, arms hanging straight down behind your body line.","Keep your back and head on the bench.","Curl both dumbbells up without letting your elbows move forward.","Squeeze at the top, then lower slowly over 3 s to a full stretch.","Breathe out as you curl.","Fault to avoid: lifting your shoulders off the bench to cheat the weight up."],
+ "Overhead cable triceps extension":["Attach a rope to a low or mid cable. Face away from the machine holding the rope behind your head, one foot in front.","Elbows point forward and stay close to your head.","Straighten your arms forward and up until they're fully extended over your head.","Lower slowly behind your head to a deep stretch.","Breathe out as you extend.","Fault to avoid: elbows flaring wide or arching your lower back."],
  "Hanging knee raise":["Hang from a bar, arms straight, shoulders pulled down.","Brace and curl your knees up toward your chest, tilting your pelvis.","Lower slowly without swinging.","Breathe out as you lift.","Fault to avoid: swinging to build momentum."]};
 function howtoHTML(name){var h=HOWTO[name];return h?'<ol style="margin:0;padding-left:18px">'+h.map(function(x){return '<li style="margin:3px 0">'+esc(x)+'</li>';}).join("")+'</ol>':"";}
 // Explanations sit behind a small (i): tap to open, tap again to close (remembered in S.how).
@@ -1579,9 +1588,9 @@ function triLiftHTML(day){var n=S.tweek,e=triEff(n,day==="A"?"lift":"lift2"),w=T
     triMains(e,day).map(function(m,i){var c=triCore(e,day)[i];
       return mainHTML(m,false)+'<div class="acc"><div class="lbl">Core · in the rests between '+esc(m.name.toLowerCase())+' sets</div><ul>'+accHTML(c,accKey(c))+'</ul></div>';}).join("")+
     '<div class="acc"><div class="lbl">Accessories'+infoBtn("i-accnote"+day)+'</div>'+
-    infoText("i-accnote"+day,(day==="A"?'Pull-ups balance the bench. The leg press and step-ups build the quads and hips that steady the knee; the slow leg curl stands in for Nordic curls against hamstring strains. Keep leg work at or under 3/10 knee pain.':
-      'Pulldowns balance the press. Leg extensions, hip thrusts and calf raises build the muscles that protect the knee and get you ready to run again; the Copenhagen plank guards the groin.')+' RPE 7–8, never to failure.')+
-    '<ul>'+(day==="A"?[TRI_ACC_A[0],TRI_ACC_A[1],TRI_ACC_A[2],triCore(e,"A")[2],TRI_ACC_A[3]]:triAcc(day).concat([triCore(e,"B")[2]])).map(function(a){return accHTML(a,accKey(a));}).join("")+'</ul></div>'+copyWBtn(day)+'</div>';});}
+    infoText("i-accnote"+day,(day==="A"?'Pull-ups balance the bench. The leg press and step-ups build the quads and hips that steady the knee; the slow leg curl stands in for Nordic curls against hamstring strains. Keep leg work at or under 3/10 knee pain. Finish with curls and pushdowns as a superset: one set of each back to back, rest 60 s, repeat.':
+      'Pulldowns balance the press. Leg extensions, hip thrusts and calf raises build the muscles that protect the knee and get you ready to run again; the Copenhagen plank guards the groin. Finish with incline curls and overhead extensions as a superset.')+' RPE 7–8, never to failure.')+
+    '<ul>'+(day==="A"?[TRI_ACC_A[0],TRI_ACC_A[1],TRI_ACC_A[2],triCore(e,"A")[2],TRI_ACC_A[3],TRI_ACC_A[4],TRI_ACC_A[5]]:triAcc(day).concat([triCore(e,"B")[2]])).map(function(a){return accHTML(a,accKey(a));}).join("")+'</ul></div>'+copyWBtn(day)+'</div>';});}
 // "Copy workout": one session as plain text, to paste into WHOOP or a notes app.
 function triDayDate(n,planned){var d=triStart(n);d.setDate(d.getDate()+DAYS7.indexOf(dispDay("t"+n,planned)));return d;}
 function triCopyText(what){var n=S.tweek,tn="t"+n,w=TRI_WEEKS[n-1],base={A:"lift",B:"lift2",ride:"runq",runq:"runq",bike:"cf",swimB:"swimB",brick:"brick",long:"long"}[what],e=base?triEff(n,base):n;
@@ -1594,7 +1603,7 @@ function triCopyText(what){var n=S.tweek,tn="t"+n,w=TRI_WEEKS[n-1],base={A:"lift
     triMains(e,what).forEach(function(m,k){var B=bigW(m),lg=setsOf(TBLOCK+n+":"+m.k),c=core[k];
       out+="\n"+(i++)+". "+m.name+" — "+liftSpec(m).replace(/ @ \d+%/,"")+(B?" @ "+fmt(B)+" kg":"")+(lg.length?" (done: "+lg.join(", ")+")":"");
       out+="\n   superset in the rests: "+c[0]+" — "+c[1].replace(/ sets? ×/," ×").replace(/ reps/,"");});
-    var acc=what==="A"?[TRI_ACC_A[0],TRI_ACC_A[1],TRI_ACC_A[2],core[2],TRI_ACC_A[3]]:triAcc("B").concat([core[2]]);
+    var acc=what==="A"?[TRI_ACC_A[0],TRI_ACC_A[1],TRI_ACC_A[2],core[2],TRI_ACC_A[3],TRI_ACC_A[4],TRI_ACC_A[5]]:triAcc("B").concat([core[2]]);
     acc.forEach(function(a){var lg=setsOf(TBLOCK+n+":acc:"+accKey(a));
       out+="\n"+(i++)+". "+a[0]+" — "+a[1].replace(/ sets? ×/," ×").replace(/ reps/,"")+" ("+String(a[2]).split(" · ")[0]+")"+(lg.length?" (done: "+lg.join(", ")+")":"");});
     return out;}
@@ -1698,6 +1707,8 @@ function renderTri(){
     '<p>Weeks 1–4 have no running at all. Cycling and swimming keep your aerobic fitness while the knee settles: studies of injured and detrained athletes show cross-training holds most of it for a month or more. The gym days work the quads and hips, which is what the research on knee pain supports, with single-leg balance in every warm-up. Running only comes back once you pass the return-to-run checks, and then as walk-run every other day, because that is how most return-to-run programmes rebuild load safely. A knee that gives way still needs a physio or sports doctor to find out why; their advice beats this plan wherever they differ.</p>'+
     '<h4>Two gym days</h4>'+
     '<p>Built on Sebastian Oreb\'s principles: heavy compound lifts for low reps and accessories for higher reps; pulling to match pushing (bench with pull-ups, press with pulldowns); and light, high-rep warm-up sets before the heavy work. The squat follows the knee: a box squat in weeks 1–4, then the heel-elevated "cyclist" squat Oreb uses, and the back squat only once the knee has been solid for a month. Hinges like the Romanian deadlift barely load the knee, so they build from week 1. December and January are the off-season, when strength can build; from week 9 the lifts drop to 2 heavy sets so the bike and run get the energy. Heavy strength work improves running and cycling economy in endurance athletes. The accessories mix commercial-gym machines (leg press, leg curl, leg extension, pulldown, calf raise, cables) with free weights. Because strains are your injury pattern, the leg curl lowered slowly stands in for Nordic curls, and the Copenhagen plank stays for the groin; both have strong trial evidence against those injuries.</p>'+
+    '<h4>Arms</h4>'+
+    '<p>Each gym day ends with a biceps and triceps superset: one set of each back to back, then a short rest. Pairing opposing muscles like this keeps the same quality of work in about half the time, so it fits the hour. Arms grow best on moderate weights for 10–15 reps taken close to failure: when you hit the top of the rep range on every set, go up a weight. Two exercises per muscle a week (curl and incline curl, pushdown and overhead extension) work the muscles at different lengths. The overhead extension and incline curl load the stretched position, which recent research links to more growth.</p>'+
     '<h4>Core</h4>'+
     '<p>Each gym day has core work fitted into the hour: one exercise in the rests between sets of each main lift, plus the Pallof press alternated with step-ups on Monday and a suitcase carry to finish Wednesday. They train the trunk to <span class="a">resist</span> movement — arching (dead bug, rollout), twisting (Pallof press, chop) and bending sideways (side plank, carry) — rather than crunching. Studies link poor trunk control to knee and other lower-limb injuries, and a stable trunk is what keeps the pelvis and knee in line when you run, holds your position on the bike, and stops your hips sinking in the water. The exercises get harder in January and again in February.</p>'+
     '<h4>One swim a week</h4>'+
