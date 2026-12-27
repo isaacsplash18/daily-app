@@ -280,6 +280,18 @@
   .tfab{bottom:calc(76px + env(safe-area-inset-bottom))}
   .tpanel{bottom:calc(138px + env(safe-area-inset-bottom))}
   .daytools{margin-top:18px}
+  .ss{margin-top:14px;padding:12px 12px 4px;border-radius:14px;background:rgba(255,255,255,.025);border:1px solid var(--line)}
+  .ss.prep{border-color:rgba(52,211,153,.3);background:rgba(52,211,153,.05)}
+  .ssh{font-size:13px;font-weight:700;color:var(--ink)}
+  .ss.prep .ssh{color:var(--green)}
+  .ssn{font-size:12px;color:var(--ink3);margin-top:2px}
+  .ssi{position:relative}
+  .ss .main{margin-top:10px;padding-top:12px}
+  .ss .acc{margin-top:10px;padding-top:10px}
+  .sstag{position:absolute;right:0;top:12px;font:700 11px var(--mono);color:var(--sky)}
+  .ss .acc .sstag{top:10px}
+  .ss .acctop .p{margin-right:26px}
+  .ss .mtop>div:last-child{margin-right:24px}
 
   /* calmer type: labels in the system font, numbers stay monospaced */
   .lbl,.clbl,.dhead,.hint,.dates,.donecount,.badge,.rspec,.mspec,.setn,.accstart,.acc .p,.warmh,.powerh,.foot,.eyebrow,.ref button,.mobsec,.mobhead .rspec{font-family:var(--sans)}
@@ -855,7 +867,34 @@ function triCore(n,day){var p=n<=4?0:n<=8?1:2,pick=function(a){return a[p];};
     pick([["Suitcase carry","3 sets × 30 m each side","~16kg dumbbell in one hand · walk tall, don't lean · finisher",32],
           ["Suitcase carry","3 sets × 30 m each side","~20kg · walk tall, don't lean · finisher",32],
           ["Suitcase carry","3 sets × 40 m each side","~24kg · walk tall, don't lean · finisher",32]])];}
-function triExtras(n,day){return triCore(n,day).concat(triAcc(day));}
+// Shoulder-blade prep before any pressing or pulling: wakes up the lower trapezius and serratus so the upper
+// trapezius and levator scapulae (which run up into the neck) don't take over. Log keys acc:40–45.
+function triPrep(day){return day==="A"?[
+  ["Band pull-apart","2 sets × 15 reps","light band · shoulders down, squeeze the blades together",40],
+  ["Serratus wall slide","2 sets × 10 reps","foam roller or forearms on the wall · reach up and slightly out",41],
+  ["Chin tuck","2 sets × 10 reps","5 s hold each · lying or against a wall",42]]:[
+  ["Face pull (cable)","2 sets × 15 reps","light rope at forehead height · pull to the eyes, thumbs back",43],
+  ["Prone Y-raise","2 sets × 10 reps","BW or 1–2kg · chest on an incline bench · thumbs up, arms in a Y",44],
+  ["Chin tuck","2 sets × 10 reps","5 s hold each · lying or against a wall",45]];}
+// Each gym day as supersets, so it fits the hour: one set of each exercise in a block back to back, then rest.
+var SS_MODE=false; // inside a superset the rest timer sits on the block, not on each exercise
+function triBlocks(e,day){var m=triMains(e,day),c=triCore(e,day),A=TRI_ACC_A,B=TRI_ACC_B,
+  heavy="1 set of each, back to back, then rest 2 min.",light="1 set of each, back to back, then rest 60–90 s.";
+  var prep={t:"Shoulder-blade prep",note:"Before any pressing or pulling. 2 rounds, straight through.",items:triPrep(day),prep:1};
+  if(day==="A")return [prep,
+    {t:"Superset A",note:heavy,items:[m[0],c[0]]},
+    {t:"Superset B",note:heavy,items:[m[1],c[1]]},
+    {t:"Superset C",note:light,items:[A[0],A[1]]},
+    {t:"Superset D",note:light,items:[A[2],c[2]]},
+    {t:"Triset E",note:"1 set of each in a row, then rest 60 s.",items:[A[3],A[4],A[5]]}];
+  return [prep,
+    {t:"Superset A",note:heavy,items:[m[0],c[0]]},
+    {t:"Superset B",note:heavy,items:[m[1],c[1]]},
+    {t:"Superset C",note:light,items:[B[0],B[1]]},
+    {t:"Superset D",note:light,items:[B[2],B[3]]},
+    {t:"Superset E",note:light,items:[B[5],B[6]]},
+    {t:"Superset F",note:"1 set of each, then rest 60 s. Finish here.",items:[B[4],c[2]]}];}
+function triExtras(n,day){return triPrep(day).concat(triCore(n,day)).concat(triAcc(day));}
 function accKey(a){return a[3];}
 // Shared "how it should feel" and "why" for each session.
 const TRI_HOW={
@@ -875,7 +914,7 @@ const TRI_HOW={
 const TRI_RACE_HOW={steps:["Rack your bike early and lay out transition: helmet on the bars, shoes, race belt, towel. Walk the route from the swim exit to your bike and from your bike to the run exit.","Warm up with a few minutes of easy swimming if it's allowed.","Swim: start at the side or the back, settle into your rhythm, and sight every 6–8 strokes. Don't race the first 100 m.","Bike: helmet on and buckled before you touch the bike. Ease in for 2–3 min, then hold race effort. Drink every 15 min and take a gel around 30 and 60 min. Keep an eye on the clock: 38 km within 2 h 05 of your start.","Run: short, quick steps for the first kilometre while your legs come round, then settle into a pace you can hold. Walk breaks are fine — finishing is the goal."],
   feel:"Controlled in the water, strong on the bike, patient on the run.",
   why:"Fifteen weeks of work, and a knee you looked after. Swim smooth, ride steady, run what you've got."};
-const TRI_LIFT_HOW={steps:["Warm up: 5 min easy bike, then 2–3 light, high-rep sets (15–20) of the first lift, adding a little weight each time — Oreb's way of getting the joints ready.","Do the ramp sets shown before each main lift's working sets.","Main lifts: heavy for low reps, ending each set with 1–2 good reps left. Accessories: lighter, more reps, controlled.","Rest 2–3 min between main-lift sets, and do the paired core exercise during that rest: it costs no extra time, and the core work is light enough not to tire you for the next heavy set. 60–90 s between accessories.","Knee rule: pain up to 3/10 during an exercise is OK if it's back to normal by the next morning. More than that, or any giving way: make it easier (higher box, less depth, lighter) or leave it out.","If a physio has given you exercises, theirs come first."],
+const TRI_LIFT_HOW={steps:["Warm up: 5 min easy bike, then 2–3 light, high-rep sets (15–20) of the first lift, adding a little weight each time — Oreb's way of getting the joints ready.","Do the ramp sets shown before each main lift's working sets.","Main lifts: heavy for low reps, ending each set with 1–2 good reps left. Accessories: lighter, more reps, controlled.","Everything is in supersets: do one set of each exercise in a block back to back, then rest — 2 min after the heavy blocks, 60–90 s after the rest. Finish all the rounds of a block before moving on. Pairs never use the same muscles, so neither set suffers.","Knee rule: pain up to 3/10 during an exercise is OK if it's back to normal by the next morning. More than that, or any giving way: make it easier (higher box, less depth, lighter) or leave it out.","If a physio has given you exercises, theirs come first."],
   feel:"Strong and controlled, never grinding. You should leave feeling you could do more.",
   why:"Heavy, low-rep strength work makes running and cycling cheaper — less energy at the same pace — as long as the main lifts stay heavy and the volume stays low. December and January are the off-season, when strength can build; from week 9 it drops to 2 sets. Quads, hips and balance work are what the research on knee pain supports, and the Nordics and Copenhagen planks are there for your strain history.",
   total:"about 60 min"};
@@ -1439,6 +1478,11 @@ const HOWTO={
  "Cable triceps pushdown":["Set a rope or bar on a high cable. Stand close, feet hip-width, slight forward lean.","Elbows tucked into your sides, forearms roughly parallel to the floor to start.","Push down until your arms are straight; with a rope, pull the ends apart at the bottom.","Squeeze the back of your arms for a second, then let the handle rise slowly back to the start.","Only your forearms move — upper arms stay still.","Fault to avoid: shoulders rolling forward or elbows flaring out."],
  "Incline dumbbell curl":["Set a bench to about 60°. Sit back with a dumbbell in each hand, arms hanging straight down behind your body line.","Keep your back and head on the bench.","Curl both dumbbells up without letting your elbows move forward.","Squeeze at the top, then lower slowly over 3 s to a full stretch.","Breathe out as you curl.","Fault to avoid: lifting your shoulders off the bench to cheat the weight up."],
  "Overhead cable triceps extension":["Attach a rope to a low or mid cable. Face away from the machine holding the rope behind your head, one foot in front.","Elbows point forward and stay close to your head.","Straighten your arms forward and up until they're fully extended over your head.","Lower slowly behind your head to a deep stretch.","Breathe out as you extend.","Fault to avoid: elbows flaring wide or arching your lower back."],
+ "Band pull-apart":["Stand tall holding a light band at shoulder height, arms straight, hands shoulder-width.","Set your shoulders down away from your ears.","Pull the band apart by squeezing your shoulder blades together until it touches your chest.","Pause 1 s, then return slowly.","Fault to avoid: shrugging up — the neck should stay relaxed."],
+ "Serratus wall slide":["Stand facing a wall, forearms on it (or on a foam roller), elbows at shoulder height.","Gently push your forearms into the wall so your shoulder blades wrap around your ribs.","Slide your arms up and slightly out into a Y, keeping that gentle push.","Lift your forearms off the wall for a second at the top, then slide back down.","Fault to avoid: shrugging or arching your lower back."],
+ "Chin tuck":["Lie on your back (or stand against a wall) with your head relaxed.","Gently draw your chin straight back, as if making a double chin — no nodding down.","Feel the back of your neck lengthen. Hold 5 s.","Relax and repeat.","It should feel gentle, never painful."],
+ "Face pull (cable)":["Set a rope on a cable at forehead height. Hold the ends with thumbs pointing back toward you.","Step back until there's tension, shoulders down.","Pull the rope toward your eyes, elbows high, and finish by rotating so your fists end up beside your ears.","Pause 1 s, then return slowly.","Fault to avoid: leaning back or shrugging."],
+ "Prone Y-raise":["Lie face down on an incline bench (about 30°), arms hanging down, thumbs up.","Set your shoulder blades down and back.","Raise your arms forward into a Y shape until they're level with your body.","Hold 2 s at the top, then lower slowly.","Use no weight or a very light one — it's about control, not load."],
  "Hanging knee raise":["Hang from a bar, arms straight, shoulders pulled down.","Brace and curl your knees up toward your chest, tilting your pelvis.","Lower slowly without swinging.","Breathe out as you lift.","Fault to avoid: swinging to build momentum."]};
 function howtoHTML(name){var h=HOWTO[name];return h?'<ol style="margin:0;padding-left:18px">'+h.map(function(x){return '<li style="margin:3px 0">'+esc(x)+'</li>';}).join("")+'</ol>':"";}
 // Explanations sit behind a small (i): tap to open, tap again to close (remembered in S.how).
@@ -1471,7 +1515,7 @@ function mainHTML(m,trav){
     '<div><div class="wt" id="wt-'+m.k+'">'+(B?fmt(B):'—')+'</div><div class="unit">'+(m.top?'kg top':'kg')+'</div></div></div>'+
     (info?infoText("i-m-"+m.k,info):'')+
     ((B&&!trav)?'<div class="ramp">Ramp: '+ramp(B).join("  →  ")+'  →  <b>work</b></div>':'')+
-    '<button class="tbtn" data-timer="120">⏱ Rest 2:00</button>'+
+    (SS_MODE?'':'<button class="tbtn" data-timer="120">⏱ Rest 2:00</button>')+
     (trav?'<div class="fallback"><b>Barbell if available.</b> Otherwise: '+esc(m.fallback)+'</div>':'')+
     rows+'</div>';
 }
@@ -1483,7 +1527,7 @@ function accHTML(a,idx){
       info=HOWTO[a[0]]?howtoHTML(a[0]):(cue.length>1?esc(cue.slice(1).join(". ")):""),hold=String(a[1]).match(/×\s*(\d+)\s*s\b/);
   return '<li><div class="acctop"><span>'+esc(a[0])+(info?infoBtn(id):'')+'</span><span class="p">'+esc(a[1])+'</span></div>'+
     (cue.length?'<div class="accstart">start '+esc(cue[0])+'</div>':"")+(info?infoText(id,info):"")+
-    (hold?'<button class="tbtn" data-timer="'+hold[1]+'">⏱ '+hold[1]+' s hold</button>':'')+'<button class="tbtn" data-timer="75">⏱ Rest 1:15</button>'+rows+'</li>';
+    (hold?'<button class="tbtn" data-timer="'+hold[1]+'">⏱ '+hold[1]+' s hold</button>':'')+(SS_MODE?'':'<button class="tbtn" data-timer="75">⏱ Rest 1:15</button>')+rows+'</li>';
 }
 function liftHTML(){
   var trav=false;
@@ -1585,12 +1629,11 @@ function triLiftHTML(day){var n=S.tweek,e=triEff(n,day==="A"?"lift":"lift2"),w=T
     '<div class="warmi"><b>1.</b> 5 min easy bike, then single-leg balance 2 × 30 s each leg'+(day==="B"?' and band external rotation 15 each arm':'')+'</div>'+
     '<div class="warmi"><b>2.</b> 2–3 light sets of 15–20 on the first lift, then ramp to the working weight</div></div>'+
     howHTML("t-lift",TRI_LIFT_HOW)+(w.lnote?shortNote("i-lnote"+day,w.lnote):'')+
-    triMains(e,day).map(function(m,i){var c=triCore(e,day)[i];
-      return mainHTML(m,false)+'<div class="acc"><div class="lbl">Core · in the rests between '+esc(m.name.toLowerCase())+' sets</div><ul>'+accHTML(c,accKey(c))+'</ul></div>';}).join("")+
-    '<div class="acc"><div class="lbl">Accessories'+infoBtn("i-accnote"+day)+'</div>'+
-    infoText("i-accnote"+day,(day==="A"?'Pull-ups balance the bench. The leg press and step-ups build the quads and hips that steady the knee; the slow leg curl stands in for Nordic curls against hamstring strains. Keep leg work at or under 3/10 knee pain. Finish with curls and pushdowns as a superset: one set of each back to back, rest 60 s, repeat.':
-      'Pulldowns balance the press. Leg extensions, hip thrusts and calf raises build the muscles that protect the knee and get you ready to run again; the Copenhagen plank guards the groin. Finish with incline curls and overhead extensions as a superset.')+' RPE 7–8, never to failure.')+
-    '<ul>'+(day==="A"?[TRI_ACC_A[0],TRI_ACC_A[1],TRI_ACC_A[2],triCore(e,"A")[2],TRI_ACC_A[3],TRI_ACC_A[4],TRI_ACC_A[5]]:triAcc(day).concat([triCore(e,"B")[2]])).map(function(a){return accHTML(a,accKey(a));}).join("")+'</ul></div>'+copyWBtn(day)+'</div>';});}
+    (function(){SS_MODE=true;try{return triBlocks(e,day).map(function(bk,bi){var letter=bk.prep?"":bk.t.slice(-1),rest=bk.prep?0:/2 min/.test(bk.note)?120:/60 s\./.test(bk.note)?60:75;
+      return '<div class="ss'+(bk.prep?' prep':'')+'"><div class="ssh">'+esc(bk.t)+'</div><div class="ssn">'+esc(bk.note)+'</div>'+
+        (rest?'<button class="tbtn" data-timer="'+rest+'">⏱ Rest '+Math.floor(rest/60)+':'+String(rest%60).padStart(2,"0")+' after each round</button>':'')+
+        bk.items.map(function(it,ii){var tag=letter?'<div class="sstag">'+letter+(ii+1)+'</div>':'';
+          return Array.isArray(it)?'<div class="acc ssi">'+tag+'<ul>'+accHTML(it,accKey(it))+'</ul></div>':'<div class="ssi">'+tag+mainHTML(it,false)+'</div>';}).join("")+'</div>';}).join("");}finally{SS_MODE=false;}})()+copyWBtn(day)+'</div>';});}
 // "Copy workout": one session as plain text, to paste into WHOOP or a notes app.
 function triDayDate(n,planned){var d=triStart(n);d.setDate(d.getDate()+DAYS7.indexOf(dispDay("t"+n,planned)));return d;}
 function triCopyText(what){var n=S.tweek,tn="t"+n,w=TRI_WEEKS[n-1],base={A:"lift",B:"lift2",ride:"runq",runq:"runq",bike:"cf",swimB:"swimB",brick:"brick",long:"long"}[what],e=base?triEff(n,base):n;
@@ -1600,12 +1643,13 @@ function triCopyText(what){var n=S.tweek,tn="t"+n,w=TRI_WEEKS[n-1],base={A:"lift
   var setsOf=function(key){return ((S.logs[key]||{}).sets||[]).map(function(st){return st&&fmtSet(st);}).filter(Boolean);};
   if(what==="A"||what==="B"){var planned=what==="A"?TD.lift:TD.lift2,core=triCore(e,what),out=head("Gym "+what,planned),i=1;
     out+="\nWarm-up: 5 min easy bike · single-leg balance 2 × 30 s each leg"+(what==="B"?" · band external rotation 15 each arm":"")+" · 2–3 light sets of 15–20 on the first lift";
-    triMains(e,what).forEach(function(m,k){var B=bigW(m),lg=setsOf(TBLOCK+n+":"+m.k),c=core[k];
-      out+="\n"+(i++)+". "+m.name+" — "+liftSpec(m).replace(/ @ \d+%/,"")+(B?" @ "+fmt(B)+" kg":"")+(lg.length?" (done: "+lg.join(", ")+")":"");
-      out+="\n   superset in the rests: "+c[0]+" — "+c[1].replace(/ sets? ×/," ×").replace(/ reps/,"");});
-    var acc=what==="A"?[TRI_ACC_A[0],TRI_ACC_A[1],TRI_ACC_A[2],core[2],TRI_ACC_A[3],TRI_ACC_A[4],TRI_ACC_A[5]]:triAcc("B").concat([core[2]]);
-    acc.forEach(function(a){var lg=setsOf(TBLOCK+n+":acc:"+accKey(a));
-      out+="\n"+(i++)+". "+a[0]+" — "+a[1].replace(/ sets? ×/," ×").replace(/ reps/,"")+" ("+String(a[2]).split(" · ")[0]+")"+(lg.length?" (done: "+lg.join(", ")+")":"");});
+    triBlocks(e,what).forEach(function(bk){var letter=bk.prep?"":bk.t.slice(-1);
+      out+="\n"+(bk.prep?"Shoulder-blade prep — "+bk.note:bk.t+" — "+bk.note);
+      bk.items.forEach(function(it,ii){var lab=letter?letter+(ii+1)+". ":"  · ";
+        if(Array.isArray(it)){var lg=setsOf(TBLOCK+n+":acc:"+accKey(it));
+          out+="\n"+lab+it[0]+" — "+it[1].replace(/ sets? ×/," ×").replace(/ reps/,"")+" ("+String(it[2]).split(" · ")[0]+")"+(lg.length?" (done: "+lg.join(", ")+")":"");}
+        else{var B=bigW(it),lg2=setsOf(TBLOCK+n+":"+it.k);
+          out+="\n"+lab+it.name+" — "+liftSpec(it).replace(/ @ \d+%/,"")+(B?" @ "+fmt(B)+" kg":"")+(lg2.length?" (done: "+lg2.join(", ")+")":"");}});});
     return out;}
   if(what==="trail")return head("Trail run",TD.brick)+"\n"+trailSess(n).t+" min · "+trailSess(n).s+"\n"+trailSess(n).st.map(function(x,k){return (k+1)+". "+x;}).join("\n");
   if(what==="mob"){var mi=mobItems();return head("Mobility",triMobDay(n))+"\n"+mi.map(function(x,k){return (k+1)+". "+x.m[1]+" — "+x.m[2];}).join("\n");}
@@ -1707,6 +1751,8 @@ function renderTri(){
     '<p>Weeks 1–4 have no running at all. Cycling and swimming keep your aerobic fitness while the knee settles: studies of injured and detrained athletes show cross-training holds most of it for a month or more. The gym days work the quads and hips, which is what the research on knee pain supports, with single-leg balance in every warm-up. Running only comes back once you pass the return-to-run checks, and then as walk-run every other day, because that is how most return-to-run programmes rebuild load safely. A knee that gives way still needs a physio or sports doctor to find out why; their advice beats this plan wherever they differ.</p>'+
     '<h4>Two gym days</h4>'+
     '<p>Built on Sebastian Oreb\'s principles: heavy compound lifts for low reps and accessories for higher reps; pulling to match pushing (bench with pull-ups, press with pulldowns); and light, high-rep warm-up sets before the heavy work. The squat follows the knee: a box squat in weeks 1–4, then the heel-elevated "cyclist" squat Oreb uses, and the back squat only once the knee has been solid for a month. Hinges like the Romanian deadlift barely load the knee, so they build from week 1. December and January are the off-season, when strength can build; from week 9 the lifts drop to 2 heavy sets so the bike and run get the energy. Heavy strength work improves running and cycling economy in endurance athletes. The accessories mix commercial-gym machines (leg press, leg curl, leg extension, pulldown, calf raise, cables) with free weights. Because strains are your injury pattern, the leg curl lowered slowly stands in for Nordic curls, and the Copenhagen plank stays for the groin; both have strong trial evidence against those injuries.</p>'+
+    '<h4>Supersets and shoulder-blade prep</h4>'+
+    '<p>Each gym day is built as supersets, so it fits in an hour: pairs that don\'t compete (a heavy lift with core, a pull with legs, biceps with triceps), done back to back with a rest after each pair. Studies of paired sets like this show the same work gets done in roughly half the time. Every session starts with a short <span class="a">shoulder-blade prep</span> before any pressing or pulling: band pull-aparts or face pulls, wall slides or Y-raises, and chin tucks. They wake up the lower trapezius, serratus and deep neck muscles, so the upper trapezius and levator scapulae, which run up into the right side of your neck, don\'t take over on presses and pulldowns. If the neck or a headache flares, keep that day\'s pressing and pulling lighter, and have a physio look at it.</p>'+
     '<h4>Arms</h4>'+
     '<p>Each gym day ends with a biceps and triceps superset: one set of each back to back, then a short rest. Pairing opposing muscles like this keeps the same quality of work in about half the time, so it fits the hour. Arms grow best on moderate weights for 10–15 reps taken close to failure: when you hit the top of the rep range on every set, go up a weight. Two exercises per muscle a week (curl and incline curl, pushdown and overhead extension) work the muscles at different lengths. The overhead extension and incline curl load the stretched position, which recent research links to more growth.</p>'+
     '<h4>Core</h4>'+
