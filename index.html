@@ -687,13 +687,13 @@ const TRI_WEEKS=[
   swimB:{t:"1,600",u:"m",s:"Endurance",st:["400 m easy.","4 × 25 m drills.","4 × 250 m steady, 30 s rest.","100 m easy."],tot:"about 45 min"},
   brick:{title:"Long ride",t:"90",u:"min",s:"with tempo blocks",st:["Ride 20 min easy.","3 × 8 min at race effort, with 4 min easy between.","Ride easy to 90 min."],tot:"90 min"}},
  {n:4,phase:"Rebuild",pct:.65,sets:3,
-  note:"Knee week 4 of 4, and a lighter week over New Year: CrossFit is on Tuesday again, because Friday is New Year's Day. At the end of this week, do the return-to-run checks below. Pass them all and running starts next week.",
+  note:"Wrist week: no cycling, no swimming, and a one-armed Gym B. Get the wrist looked at, and don't grip, push or lean on it until you have. Thursday's walk includes the return-to-run checks: pass them all and Friday is your first walk-run. The swim moves to next week.",
   runq:{ride:1,t:"45",u:"min",s:"Easy ride — no running yet",st:["Ride 45 min easy."],tot:"45 min"},
   bike:{t:"40",u:"min",s:"Easy ride, if you skip CrossFit",st:["Ride 40 min easy."],tot:"40 min"},
   swimB:{t:"1,200",u:"m",s:"Continuous, easy",st:["Swim 1,200 m without stopping, easy. A breather at the wall is fine."],tot:"35 min"},
   brick:{title:"Long ride",t:"75",u:"min",s:"easy",st:["Ride 75 min easy."],tot:"75 min"}},
  {n:5,phase:"Return",pct:.75,sets:3,
-  note:"Running comes back — only if you passed the return-to-run checks. Walk-run every other day, on flat ground. Benchmark swim on Thursday.",
+  note:"Running comes back — only if you passed the return-to-run checks. Walk-run every other day, on flat ground. Don't ride until the wrist can brake and hold the bars pain-free.",
   runq:WR(8,1,1),
   bike:{t:"50",u:"min",s:"Bike intervals, if you skip CrossFit",st:["15 min easy.","5 × 3 min hard (a few words at a time), 3 min easy between.","Ride easy to finish."],tot:"50 min"},
   swimB:{t:"1,000",u:"m TT",s:"Time trial: your race-pace benchmark",st:["400 m easy, then 4 × 25 m building speed.","Swim 1,000 m at the fastest pace you can hold evenly. Note the time.","Divide by 10: that's your pace per 100 m. Your 1,500 m race pace will be a few seconds per 100 m slower.","200 m easy."],tot:"about 45 min"},
@@ -714,7 +714,7 @@ const TRI_WEEKS=[
   brick:{t:"120+5",u:"min",s:"first brick — 5 min jog off the bike",st:["Ride 20 min easy.","3 × 12 min at race effort, 4 min easy between.","Ride easy to 2 h.","Run 5 min easy straight off the bike, only if the week's runs felt fine. Otherwise walk 5 min."],tot:"about 2 h 10"},
   long:WR(3,8,1)},
  {n:8,phase:"Return",pct:.70,sets:3,
-  note:"Lighter week, and the first continuous runs. Re-test the swim on Thursday.",
+  note:"Lighter week, and the first continuous runs.",
   runq:WR(2,10,1),
   bike:{t:"45",u:"min",s:"Easy ride, if you skip CrossFit",st:["Ride 45 min easy, with 4 × 30 s high cadence."],tot:"45 min"},
   swimB:{t:"1,000",u:"m TT",s:"Time trial #2",st:["400 m easy, then 4 × 25 m building speed.","Swim 1,000 m as fast as you can hold evenly. Compare with week 5.","200 m easy."],tot:"about 45 min"},
@@ -728,7 +728,7 @@ const TRI_WEEKS=[
   brick:{t:"120+10",u:"min",s:"race effort → run off the bike",st:["Ride 20 min easy.","2 × 20 min at race effort, 5 min easy between.","Ride easy to 2 h.","Run 10 min off the bike, easy."],tot:"about 2 h 15"},
   long:ER(35,"easy, longer")},
  {n:10,phase:"Build",pct:.80,sets:3,
-  note:"First open-water swim, and your last CrossFit Friday. Always with a buddy, at a lifeguarded beach, in daylight. Checkpoint: if you can't yet run 30 min without the knee complaining, switch your entry to the Sprint (5 km run).",
+  note:"Your last CrossFit Friday, and a checkpoint: if you can't yet run 30 min without the knee complaining, switch your entry to the Sprint (5 km run).",
   runq:ER(30,"easy, with strides",["Finish with 4 × 15 s relaxed strides."]),
   bike:{t:"60",u:"min",s:"Bike intervals, if you skip CrossFit",st:["15 min easy.","5 × 5 min a little above race effort, 3 min easy between.","Ride easy to finish."],tot:"60 min"},
   swimB:{open:1,t:"35",u:"min",s:"Open water #1 — with a buddy",st:["Lifeguarded beach (East Coast or Sentosa), with a buddy, early morning.","5 min easy along the shore to get used to the salt water and chop.","4 × 5 min steady, sighting every 6–8 strokes on a building or tree, 1 min easy between.","2 beach starts: wade in, swim hard 30 s, then settle.","Easy back.","No sea this week? 2,400 m in the pool: 4 × 500 m with sighting, 30 s rest."],tot:"about 40 min"},
@@ -768,7 +768,7 @@ const TRI_WEEKS=[
   bike:{t:"40",u:"min",s:"Easy spin + 3 race-effort minutes",st:["Ride 40 min easy, with 3 × 1 min at race effort.","Check tyres, brakes and gears afterwards."],tot:"40 min"},
   swimB:{open:1,t:"15",u:"min",s:"Easy swim, in the sea if you can",st:["15 min easy with a buddy. A few strokes of sighting, then out."],tot:"15 min"}}];
 // Logged triathlon slots: [slot, label, unit, CSV category, planned day]
-const TRI_SLOTS=[["trail","Trail run","km","Run","Sat"],["ride","Tuesday ride","km","Bike","Tue"],["runq","Tuesday run","km","Run","Tue"],["cf","CrossFit","","CrossFit","Fri"],["bike","Friday ride","km","Bike","Fri"],
+const TRI_SLOTS=[["xswim","Walk + knee checks","km","Cardio","Thu"],["xbrick","Long walk","km","Cardio","Sat"],["trail","Trail run","km","Run","Sat"],["ride","Midweek ride","km","Bike","Tue"],["runq","Midweek run","km","Run","Tue"],["cf","CrossFit","","CrossFit","Fri"],["bike","Friday ride","km","Bike","Fri"],
  ["swimB","Swim","m","Swim","Thu"],["brick","Long ride","km","Bike","Sat"],["brickrun","Run off the bike","km","Run","Sat"],["long","Sunday run","km","Run","Sun"],["race","MetaSprint race","km","Run","Sun"]];
 const TRI_PHASE={Rebuild:"var(--green)",Return:"#a3a3a3",Build:"var(--amber)",Cutback:"var(--green)",Peak:"var(--red)",Taper:"var(--green)",Race:"var(--red)"};
 // Planned day of each session. Swim is always Thursday; gym is Monday (A) and Wednesday (B); CrossFit is Friday.
@@ -794,13 +794,21 @@ function triMobDay(n){if(n===TRI_WEEKS.length)return "Wed";return (n<=CF_LAST&&t
 // Skipping pushes that session down the plan: next week does the skipped workout in place of its own, and so on
 // down the block, so a skip never adds a session to any week. S.skipw["<week>:<slot>"] marks a skip; slots are the
 // base days of TRI_SCHED (lift, runq, lift2, swimB, cf, brick, long). The taper and race weeks always keep their own.
+// Week 4 (28 Dec – 3 Jan): bike fall, right wrist hurt and skin grazed. No cycling or swimming; the rides become walking and
+// a first walk-run, gym B goes one-armed (wristB). The swim is pushed down like any skipped session.
+const WRIST_WEEK=4;
+const WRIST_SESS={
+ runq:{t:"8×1",u:"min run",s:"first run back — only if the knee checks passed",st:["Only if you passed every one of Thursday's knee checks. If not, walk briskly for 40 min instead.","Walk 5 min to warm up.","8 × (1 min easy running, 1 min walking).","Walk 5 min to finish.","Flat, smooth and well lit: another fall on that wrist is the thing to avoid. Short, quick steps.","Check the knee again the next morning."],tot:"about 26 min"},
+ xswim:{t:"45",u:"min",s:"brisk walk, then the knee checks",st:["Walk briskly for 30 min on the flat. No knee pain, no wobble.","Go down a flight of stairs normally.","10 slow single-leg squats to a chair, each leg.","20 single-leg calf raises, each leg.","10 small hops on the spot, each leg, next to a wall.","All pain-free with no wobble? Friday is your first walk-run. Any fail? Stop there and walk on Friday instead."],tot:"about 45 min"},
+ xbrick:{title:"Long walk",t:"75",u:"min",s:"brisk, hands free",st:["Walk briskly for 75 min, outside or on a treadmill at 5–8% incline without holding the rails.","Breathing harder but still able to talk.","No running today: never two runs in a row.","Keep the grazes covered, and drink every 20 min."],tot:"75 min"}};
 function skipCounts(k,base){var w=TRI_WEEKS[k-1];
+  if(k===WRIST_WEEK&&base==="runq")return false;                  // the walk-run stood in for a ride; next week is a walk-run anyway
   if(base==="long"&&!w.long)return false;                         // a mobility or rest Sunday has no run to push
   if(base==="cf"&&k<=CF_LAST&&triWed(k)!=="cf")return false;      // that day was mobility, not the class
   if(base==="brick"&&triSat(k)==="trail")return false;            // a trail run done instead isn't a skip
   return true;}
 function triEff(n,base){if(n>=TRI_WEEKS.length-1)return n;var c=0;
-  for(var k=1;k<n;k++)if(S.skipw[k+":"+base]&&skipCounts(k,base))c++;return Math.max(1,n-c);}
+  for(var k=1;k<n;k++)if((S.skipw[k+":"+base]||(k===WRIST_WEEK&&base==="swimB"))&&skipCounts(k,base))c++;return Math.max(1,n-c);}
 function triWE(n,base){return TRI_WEEKS[triEff(n,base)-1];}
 function trailSess(n){
   if(n<=4)return {t:"30–40",u:"min",s:"walk-run on a flat, easy trail",st:["Only if you've done the return-to-run checks (see the knee rules) and passed every one. If not, do the long ride instead.","Pick a flat, wide, non-technical trail — the Rail Corridor is ideal. Avoid Bukit Timah, steep descents, roots and rocks.","Walk 5 min, then alternate 2 min easy jogging and 1 min walking for 20–30 min.","Walk every downhill and any rough patch: downhills and uneven ground load the knee the most.","Stop and walk out the moment the knee wobbles, feels like it might give way, or hurts more than 3/10.","Walk 5 min to finish, and check the knee the next morning."],tot:"40–50 min"};
@@ -812,6 +820,10 @@ function triSched(n){var last=n===TRI_WEEKS.length;return TRI_SCHED.map(function
   var d=s[0],k=s[3],w=triWE(n,k),pushed=triEff(n,k)<n?" · from week "+triEff(n,k):"",row=(function(){
   if(k==="lift2"&&last)return [d,"Rehab & stability","light, race week","mob","var(--green)"];
   if(k==="lift"&&last)return [d,"Gym A — light","race week",k,"var(--amber)"];
+  if(n===WRIST_WEEK&&k==="runq")return [d,"Walk-run","if the knee checks pass","runq","var(--sky)"];
+  if(n===WRIST_WEEK&&k==="lift2")return [d,"Gym B","one-armed, wrist-safe","lift2","var(--amber)"];
+  if(n===WRIST_WEEK&&k==="swimB")return [d,"Walk + knee checks","swim moves to next week","xswim","var(--green)"];
+  if(n===WRIST_WEEK&&k==="brick")return [d,"Long walk","instead of the long ride","xbrick","var(--green)"];
   if(k==="runq"&&w.runq.ride)return [d,"Ride","no running yet — knee","ride","var(--green)"];
   if(k==="runq"&&triEff(n,k)>=9)return [d,"Run",w.runq.s,"runq","var(--sky)"];
   if(k==="cf"&&n<=CF_LAST&&triWed(n)!=="cf")return [d,"Rehab & stability","~50 min, instead of CrossFit","mob","var(--green)"];
@@ -846,12 +858,9 @@ function triMains(n,day){
   var sq=n<=4?{k:"squat",name:"Box squat",rm:"squat",reps:8,adj:-.20,
      note:"Sit back to a box at or just above parallel, pause, stand. Pain over 3/10 or any wobble: raise the box or stop. Use a goblet squat if the bar feels too much.",
      fallback:"Goblet box squat — 3 × 10"}
-    :n<=8?{k:"squat",name:"Heel-elevated squat",rm:"squat",reps:6,adj:-.20,
-     note:"Heels on 2–3 cm plates, upright torso, controlled depth — the 'cyclist squat' Oreb uses. It trains the quads that protect the knee and matches the angles you use on the bike. Only as deep as feels solid.",
-     fallback:"Heel-elevated goblet squat — 3 × 8"}
-    :{k:"squat",name:"Back squat",rm:"squat",reps:4,adj:-.05,
-     note:"Back to the barbell squat, if the knee has been solid for a month. If not, stay on the heel-elevated squat at the same reps.",
-     fallback:"Heel-elevated squat — 2 × 6"};
+    :{k:"squat",name:"Back squat",rm:"squat",reps:n<=8?6:4,adj:n<=8?-.20:-.05,
+     note:"Barbell back squat. Light for the first four weeks back, heavier from week 9. Only as deep as the knee feels solid.",
+     fallback:"Goblet squat — 3 × 8"};
   return [sq,{k:"ohp",name:"Overhead press",rm:"ohp",reps:phReps(n,8,5,5),adj:-.05,
      note:"Squeeze glutes and abs, bar over mid-foot. Pair it with the pulldowns below.",fallback:"Dumbbell shoulder press — 3 × 10"}];}
 // Accessories: [name, dose, cue, log index]. A mix of machines and free weights; the 4th value keeps each
@@ -879,7 +888,12 @@ const TRI_RETIRED={A:[
  ["Seated cable row","3 sets × 12 reps","~40kg",5],
  ["Cable external rotation","2 sets × 15 reps each arm","light",6]],B:[
  ["Barbell hip thrust","3 sets × 10 reps","~40–60kg",12],
- ["Cable external rotation","2 sets × 15 reps each arm","light",15]]};
+ ["Cable external rotation","2 sets × 15 reps each arm","light",15],
+ // wrist-week stand-ins
+ ["Dead bug","3 sets × 8 reps each side","BW",33],
+ ["Side plank","3 sets × 20 s each side","BW",34],
+ ["Single-arm dumbbell press, left","3 sets × 8 reps","~8–10kg",35],
+ ["Serratus wall slide","2 sets × 10 reps","forearms on the wall",46]]};
 function triRetired(n,day){return TRI_RETIRED[day].filter(function(a){return ((S.logs[TBLOCK+n+":acc:"+a[3]]||{}).sets||[]).some(function(st){return st&&fmtSet(st);});});}
 // Core, fitted into the hour: the first two are done in the rest between sets of the two main lifts (paired in order),
 // so they cost no extra time; gym B ends with a carry. Each trains the trunk to resist movement — extension (dead bug,
@@ -917,7 +931,20 @@ function triPrep(day){return day==="A"?[
   ["Chin tuck","2 sets × 10 reps","5 s hold each · lying or against a wall",45]];}
 // Each gym day as supersets, so it fits the hour: one set of each exercise in a block back to back, then rest.
 var SS_MODE=false; // inside a superset the rest timer sits on the block, not on each exercise
-function triBlocks(e,day){var m=triMains(e,day),c=triCore(e,day),A=TRI_ACC_A,B=TRI_ACC_B,
+// Gym B for the wrist week: nothing is gripped, pressed or leaned on with the right hand. Same slots, 3 sets each.
+function wristB(e){var m=triMains(e,"B"),L="left arm only, right arm rests",light="1 set of each, back to back, then rest 60–90 s.";return [
+  {t:"Shoulder-blade prep",note:"2 rounds, straight through. No weight in the right hand.",prep:1,items:[
+    ["Serratus wall slide","2 sets × 10 reps","forearms on the wall, hands relaxed",46],triPrep("B")[1],triPrep("B")[2]]},
+  {t:"Superset A",note:"1 set of each, then rest 2 min. If holding the bar bothers the wrist at all, do 3 × 10 leg press instead.",items:[m[0],["Dead bug","3 sets × 8 reps each side","BW",33]]},
+  {t:"Superset B",note:"1 set of each, then rest 2 min.",items:[["Single-arm dumbbell press, left","3 sets × 8 reps","~8–10kg, seated",35],["Side plank","3 sets × 20 s each side","on the forearm; left side only if the right arm is grazed",34]]},
+  {t:"Triset C",note:"1 set of each in a row, then rest 60–90 s.",items:[["Lat pulldown (machine)","3 sets × 12 reps","single handle, "+L,10],TRI_ACC_B[1],["Calf raise machine","3 sets × 12 reps","seated",13]]},
+  {t:"Superset D",note:light,items:[["Incline dumbbell curl","3 sets × 12 reps",L,16],["Overhead cable triceps extension","3 sets × 12 reps",L,17]]},
+  {t:"Superset E",note:"1 set of each, then rest 60 s. Finish here.",items:[TRI_ACC_B[3],["Suitcase carry","3 sets × 30 m","~16kg, left hand only",32]]}];}
+function triBlocks(e,day){
+  if(S.tweek===WRIST_WEEK&&day==="B"){var wb=wristB(e),used=[].concat.apply([],wb.map(function(b){return b.items;})).map(function(x){return x[3];}),
+    ol=triRetired(S.tweek,"B").filter(function(a){return used.indexOf(a[3])<0;});
+    return ol.length?wb.concat([{t:"Also logged",note:"Logged this week.",items:ol,old:1}]):wb;}
+  var m=triMains(e,day),c=triCore(e,day),A=TRI_ACC_A,B=TRI_ACC_B,
   heavy="1 set of each, back to back, then rest 2 min.",light="1 set of each, back to back, then rest 60–90 s.";
   var prep={t:"Shoulder-blade prep",note:"Before any pressing or pulling. 2 rounds, straight through.",items:triPrep(day),prep:1};
   var tri="1 set of each in a row, then rest 60–90 s.",old=triRetired(S.tweek,day),
@@ -937,6 +964,8 @@ function triExtras(n,day){return triPrep(day).concat(triCore(n,day)).concat(triA
 function accKey(a){return a[3];}
 // Shared "how it should feel" and "why" for each session.
 const TRI_HOW={
+ xswim:{feel:"Easy to moderate. The knee should feel steady the whole way.",why:"Finds out whether the knee is ready to run, and keeps you moving without the wrist or water on the grazes."},
+ xbrick:{feel:"Brisk: breathing harder, still talking.",why:"Keeps the aerobic work going with no load on the wrist."},
  ride:{feel:"Easy means full sentences. The knee should feel no worse during or after.",
    why:"Cycling keeps your aerobic engine growing with far less load through the knee than running. A stationary or spin bike is fine."},
  bike:{feel:"Tempo is moderately hard: short sentences. Hard intervals: a few words at a time. Light, quick gears either way.",
@@ -953,11 +982,11 @@ const TRI_HOW={
 const TRI_RACE_HOW={steps:["Rack your bike early and lay out transition: helmet on the bars, shoes, race belt, towel. Walk the route from the swim exit to your bike and from your bike to the run exit.","Warm up with a few minutes of easy swimming if it's allowed.","Swim: start at the side or the back, settle into your rhythm, and sight every 6–8 strokes. Don't race the first 100 m.","Bike: helmet on and buckled before you touch the bike. Ease in for 2–3 min, then hold race effort. Drink every 15 min and take a gel around 30 and 60 min. Keep an eye on the clock: 38 km within 2 h 05 of your start.","Run: short, quick steps for the first kilometre while your legs come round, then settle into a pace you can hold. Walk breaks are fine — finishing is the goal."],
   feel:"Controlled in the water, strong on the bike, patient on the run.",
   why:"Fifteen weeks of work, and a knee you looked after. Swim smooth, ride steady, run what you've got."};
-const TRI_LIFT_HOW={steps:["Warm up: 5 min easy bike, then 2–3 light, high-rep sets (15–20) of the first lift, adding a little weight each time — Oreb's way of getting the joints ready.","Do the ramp sets shown before each main lift's working sets.","Main lifts: heavy for low reps, ending each set with 1–2 good reps left. Accessories: lighter, more reps, controlled.","Everything is in supersets: do one set of each exercise in a block back to back, then rest — 2 min after the heavy blocks, 60–90 s after the rest. Finish all the rounds of a block before moving on. Pairs never use the same muscles, so neither set suffers.","Knee rule: pain up to 3/10 during an exercise is OK if it's back to normal by the next morning. More than that, or any giving way: make it easier (higher box, less depth, lighter) or leave it out.","If a physio has given you exercises, theirs come first."],
+const TRI_LIFT_HOW={steps:["Warm up: 5 min easy bike or treadmill walk, then 2–3 light, high-rep sets (15–20) of the first lift, adding a little weight each time — Oreb's way of getting the joints ready.","Do the ramp sets shown before each main lift's working sets.","Main lifts: heavy for low reps, ending each set with 1–2 good reps left. Accessories: lighter, more reps, controlled.","Everything is in supersets: do one set of each exercise in a block back to back, then rest — 2 min after the heavy blocks, 60–90 s after the rest. Finish all the rounds of a block before moving on. Pairs never use the same muscles, so neither set suffers.","Knee rule: pain up to 3/10 during an exercise is OK if it's back to normal by the next morning. More than that, or any giving way: make it easier (higher box, less depth, lighter) or leave it out.","If a physio has given you exercises, theirs come first."],
   feel:"Strong and controlled, never grinding. You should leave feeling you could do more.",
   why:"Heavy, low-rep strength work makes running and cycling cheaper — less energy at the same pace — as long as the main lifts stay heavy. December and January are the off-season, when strength can build; from week 9 the reps drop and the weight goes up, still for 3 sets. Quads, hips and balance work are what the research on knee pain supports, and the Nordics and Copenhagen planks are there for your strain history.",
   total:"about 60 min"};
-const KNEE_RULES=["Return-to-run checks (end of week 4) — all pain-free, no wobble: walk briskly for 30 min; go down a flight of stairs normally; 10 slow single-leg squats to a chair, each leg; 20 single-leg calf raises, each leg; 10 small hops on the spot, each leg. Any fail: keep riding and test again a week later. If the knee still gives way at all, get it assessed before running.",
+const KNEE_RULES=["Return-to-run checks (Thursday of week 4) — all pain-free, no wobble: walk briskly for 30 min; go down a flight of stairs normally; 10 slow single-leg squats to a chair, each leg; 20 single-leg calf raises, each leg; 10 small hops on the spot, each leg. Any fail: keep walking or riding and test again a week later. If the knee still gives way at all, get it assessed before running.",
  "Pain rule once running: up to 3/10 during a run is OK if it settles by the next morning. More than 3/10, swelling, limping, or any giving way: stop, and repeat the previous week's run until it's quiet.",
  "Run every other day at most until week 9, on flat ground. Never two runs in a row."];
 
@@ -1157,7 +1186,7 @@ function stats(){
   Object.keys(S.sessions).forEach(function(k){if(S.sessions[k])st.sessions++;});
   Object.keys(S.runs).forEach(function(k){var r=S.runs[k]||{};if(!(r.km||r.t||r.min||r.note))return;
     if(/:cf$/.test(k)){if(r.min||r.note)st.cf++;return;}
-    if(/:(cardio|xt)$/.test(k)){st.cardio++;return;}
+    if(/:(cardio|xt|xswim|xbrick)$/.test(k)){st.cardio++;return;}
     if(/:(bike|brick|longride|qride|ride)$/.test(k)){st.rides++;st.bikeKm+=num(r.km);return;}
     if(/:swim[AB]?$/.test(k)){st.swims++;st.swimM+=num(r.km);}else{st.runs++;var d=num(r.km);st.km+=d;if(/:long$/.test(k)&&d>st.longest)st.longest=d;}});
   var liftKeys={};
@@ -1489,6 +1518,7 @@ const HOWTO={
  "Heel-elevated squat":["Stand with your heels on 2–3 cm plates or a wedge, feet hip-width. Bar on your upper back, or a dumbbell at your chest.","Big breath into your belly and brace.","Keeping your chest tall, bend your knees forward over your toes and sit straight down between your heels.","Go only as deep as feels solid on the knee, then pause briefly.","Drive up through your whole foot, breathing out at the top.","Fault to avoid: knees caving inward — push them out over your toes."],
  "Back squat":["Bar on your upper back (on the muscle, not the neck). Grip just outside the shoulders, elbows under the bar.","Step back, feet shoulder-width, toes slightly out. Big breath into your belly and brace hard.","Sit down and back, knees tracking over your toes, chest up.","Go to the depth that feels solid — around parallel — without your lower back tucking under.","Drive up through your whole foot, hips and chest rising together. Breathe out at the top.","Fault to avoid: knees caving in, or the hips shooting up before the chest."],
  "Overhead press":["Bar on the front of your shoulders, hands just outside shoulder-width, elbows slightly in front of the bar.","Feet hip-width. Squeeze your glutes and brace your abs so your back doesn't arch.","Big breath, pull your chin back and press the bar straight up past your face.","Once it passes your forehead, push your head through so the bar finishes over the middle of your foot, arms locked.","Lower under control to the shoulders. Breathe out at the top.","Fault to avoid: leaning back to finish the rep."],
+ "Single-arm dumbbell press, left":["Sit on an upright bench, feet flat, dumbbell in your left hand at shoulder height. Right hand rests in your lap.","Brace your abs so you don't lean to one side.","Press straight up until your arm is locked out, without shrugging toward your ear.","Lower over 2 s to the shoulder. Breathe out as you press.","Fault to avoid: leaning right to push the weight up."],
  "Pull-up":["Hang from the bar, hands just wider than shoulders, palms facing away. On the assisted machine, kneel on the pad.","Pull your shoulder blades down and back before you bend your arms.","Drive your elbows down toward your back pockets until your chin clears the bar.","Lower slowly over 2–3 s to a full hang.","Breathe out as you pull up.","Fault to avoid: kicking or swinging. Use a band or the machine so every rep is clean."],
  "Leg press (machine)":["Sit with your back and hips flat against the pad. Feet hip-width in the middle of the platform.","Release the safety handles, holding the side grips.","Lower the platform by bending your knees, knees in line with your toes, only as far as your lower back stays on the pad and the knee feels solid.","Push through your whole foot to straighten your legs, stopping just short of locking the knees.","Breathe out as you push. Lower over 2 s.","Fault to avoid: going so deep your hips curl off the seat."],
  "Dumbbell step-up, low box":["Stand facing a box or bench about 20 cm high, dumbbells at your sides if you're using them.","Put your whole working foot on the box.","Lean slightly forward and push through that foot to stand up on the box. Don't push off the back foot.","Stand tall at the top, then lower the back foot to the floor slowly over 2–3 s.","Do all reps on one leg, then switch.","Fault to avoid: the knee caving inward — keep it in line with your second toe."],
@@ -1606,20 +1636,22 @@ function triSessLine(tn,slot,label,sess,unit){var lg=S.runs[tn+":"+slot]||{},bit
   var o="\n  "+label+" — "+sess.t+" "+sess.u+" · "+sess.s+(bits.length?" · logged "+bits.join(" / "):"");
   sess.st.forEach(function(x,i){o+="\n    "+(i+1)+". "+x;});return o;}
 function triGymText(n,day){var tn="t"+n,e=triEff(n,day==="A"?"lift":"lift2");return withContent(e,function(){var out="\n\nGYM "+day+" ("+dispDay(tn,day==="A"?TD.lift:TD.lift2)+")"+(e<n?" — week "+e+"'s session, pushed":"");
-  triMains(e,day).forEach(function(m){var B=bigW(m),parts=((S.logs[TBLOCK+n+":"+m.k]||{}).sets||[]).map(function(st){return st&&fmtSet(st);}).filter(Boolean);
-    out+="\n  "+m.name+" — "+liftSpec(m)+(B?" · "+fmt(B)+"kg":"")+"\n    logged: "+(parts.length?parts.join(", "):"—");});
-  triExtras(e,day).concat(triRetired(n,day)).forEach(function(a,idx){var parts=((S.logs[TBLOCK+n+":acc:"+accKey(a)]||{}).sets||[]).map(function(st){return st&&fmtSet(st);}).filter(Boolean);
-    out+="\n  "+a[0]+" — "+a[1]+(parts.length?" · "+parts.join(", "):"");});
+  triBlocks(e,day).forEach(function(bk){bk.items.forEach(function(it){var acc=Array.isArray(it),B=acc?0:bigW(it),
+    parts=((S.logs[TBLOCK+n+":"+(acc?"acc:"+accKey(it):it.k)]||{}).sets||[]).map(function(st){return st&&fmtSet(st);}).filter(Boolean);
+    out+=acc?"\n  "+it[0]+" — "+it[1]+(/left/.test(it[2])&&!/left/.test(it[0])?" ("+it[2]+")":"")+(parts.length?" · "+parts.join(", "):"")
+      :"\n  "+it.name+" — "+liftSpec(it)+(B?" · "+fmt(B)+"kg":"")+"\n    logged: "+(parts.length?parts.join(", "):"—");});});
   return out;});}
 function triSessionText(){var n=S.tweek,tn="t"+n,w=TRI_WEEKS[n-1],last=n===TRI_WEEKS.length,wq=triWE(n,"runq"),wb=triWE(n,"cf"),ws=triWE(n,"swimB"),wr=triWE(n,"brick"),wl=triWE(n,"long"),
   out="Triathlon week "+n+" of "+TRI_WEEKS.length+" · "+w.phase+" · "+triRange(n);
   out+="\n"+Math.max(daysToTri(),0)+" days to the "+TRI.name+" (XL)\n"+w.note+"\n\nSESSIONS";
-  out+=wq.runq.ride?triSessLine(tn,"ride",dispDay(tn,tday(n,"runq"))+" · Ride",wq.runq,"km"):triSessLine(tn,"runq",dispDay(tn,tday(n,"runq"))+" · Run",wq.runq,"km");
+  var wk=n===WRIST_WEEK;
+  out+=wk?triSessLine(tn,"runq",dispDay(tn,tday(n,"runq"))+" · Walk-run",WRIST_SESS.runq,"km"):wq.runq.ride?triSessLine(tn,"ride",dispDay(tn,tday(n,"runq"))+" · Ride",wq.runq,"km"):triSessLine(tn,"runq",dispDay(tn,tday(n,"runq"))+" · Run",wq.runq,"km");
   if(triWed(n)==="cf"){var c=S.runs[tn+":cf"]||{},cb=[c.min?c.min+" min":"",c.note||""].filter(Boolean);
     out+="\n  "+dispDay(tn,tday(n,"bike"))+" · CrossFit class"+(cb.length?" · logged "+cb.join(" / "):"");}
   else if(n>CF_LAST)out+=triSessLine(tn,"bike",dispDay(tn,tday(n,"bike"))+" · Bike",wb.bike,"km");
-  out+=triSessLine(tn,"swimB",dispDay(tn,TD.swimB)+" · Swim",ws.swimB,"m");
-  if(triSat(n)==="trail")out+=triSessLine(tn,"trail",dispDay(tn,TD.brick)+" · Trail run",trailSess(n),"km");
+  out+=wk?triSessLine(tn,"xswim",dispDay(tn,TD.swimB)+" · Walk + knee checks",WRIST_SESS.xswim,"km"):triSessLine(tn,"swimB",dispDay(tn,TD.swimB)+" · Swim",ws.swimB,"m");
+  if(wk)out+=triSessLine(tn,"xbrick",dispDay(tn,TD.brick)+" · Long walk",WRIST_SESS.xbrick,"km");
+  else if(triSat(n)==="trail")out+=triSessLine(tn,"trail",dispDay(tn,TD.brick)+" · Trail run",trailSess(n),"km");
   else if(wr.brick&&!last)out+=triSessLine(tn,"brick",dispDay(tn,TD.brick)+" · "+(wr.brick.title||"Long ride + run"),wr.brick,"km");
   if(wl.long&&!last)out+=triSessLine(tn,"long",dispDay(tn,TD.long)+" · Run",wl.long,"km");
   var mi=mobItems(),md=mi.filter(function(x){return S.mob[K()+":rh:"+x.i];}).length;
@@ -1660,12 +1692,12 @@ function triWedHTML(){var n=S.tweek,tn="t"+n,w=triWE(n,"cf"),day=dispDay(tn,tday
     '<button class="arrbtn'+(c==="bike"?' on':'')+'" data-tue="bike">Skip → rehab</button></div>';
   sel+=cfCountHTML(n);
   if(c==="cf")return sel+minCard(tn+":cf",day+' · CrossFit','class','','',
-    n<=4?"Knee: skip jumping, running, lunges and deep loaded squats for now. Upper body, rower, bike and core are all fine.":n<=8?"Knee: still no box jumps or running workouts. Everything else as it feels.":"",'',"WOD");
+    n===WRIST_WEEK?"Wrist: no barbell, hanging, push-ups, planks on the hands, rowing or kettlebells. Knee: no jumping, running or lunges. That leaves very little of a normal class, so skipping this one is the better call.":n<=4?"Knee: skip jumping, running, lunges and deep loaded squats for now. Upper body, rower, bike and core are all fine.":n<=8?"Knee: still no box jumps or running workouts. Everything else as it feels.":"",'',"WOD");
   return sel;} // skipped: the mobility card sits on this day instead
 function triLiftHTML(day){var n=S.tweek,e=triEff(n,day==="A"?"lift":"lift2"),w=TRI_WEEKS[e-1];return withContent(e,function(){
   return '<div class="day"><div class="dhead">'+dispDay("t"+n,day==="A"?TD.lift:TD.lift2)+' · Gym '+day+'</div>'+(e<n?shortNote("i-push"+day,"This is week "+e+"'s session, pushed down because you skipped it."):'')+
     '<div class="warm"><div class="warmh">Warm-up first</div>'+
-    '<div class="warmi"><b>1.</b> 5 min easy bike, then single-leg balance 2 × 30 s each leg'+(day==="B"?' and band external rotation 15 each arm':'')+'</div>'+
+    '<div class="warmi"><b>1.</b> 5 min '+(n===WRIST_WEEK?'brisk treadmill walk':'easy bike')+', then single-leg balance 2 × 30 s each leg'+(day==="B"?(n===WRIST_WEEK?'':' and band external rotation 15 each arm'):'')+'</div>'+
     '<div class="warmi"><b>2.</b> 2–3 light sets of 15–20 on the first lift, then ramp to the working weight</div></div>'+
     howHTML("t-lift",TRI_LIFT_HOW)+(w.lnote?shortNote("i-lnote"+day,w.lnote):'')+
     (function(){SS_MODE=true;try{return triBlocks(e,day).map(function(bk,bi){var letter=bk.prep||bk.old?"":bk.t.slice(-1),rest=bk.prep||bk.old?0:/2 min/.test(bk.note)?120:/60 s\./.test(bk.note)?60:75;
@@ -1681,7 +1713,7 @@ function triCopyText(what){var n=S.tweek,tn="t"+n,w=TRI_WEEKS[n-1],base={A:"lift
   var head=function(title,planned){return title+" · "+dispDay(tn,planned)+" "+fmtD(triDayDate(n,planned))+" · Tri week "+n+" ("+w.phase+")";};
   var setsOf=function(key){return ((S.logs[key]||{}).sets||[]).map(function(st){return st&&fmtSet(st);}).filter(Boolean);};
   if(what==="A"||what==="B"){var planned=what==="A"?TD.lift:TD.lift2,core=triCore(e,what),out=head("Gym "+what,planned),i=1;
-    out+="\nWarm-up: 5 min easy bike · single-leg balance 2 × 30 s each leg"+(what==="B"?" · band external rotation 15 each arm":"")+" · 2–3 light sets of 15–20 on the first lift";
+    out+="\nWarm-up: 5 min "+(n===WRIST_WEEK?"brisk treadmill walk":"easy bike")+" · single-leg balance 2 × 30 s each leg"+(what==="B"&&n!==WRIST_WEEK?" · band external rotation 15 each arm":"")+" · 2–3 light sets of 15–20 on the first lift";
     triBlocks(e,what).forEach(function(bk){var letter=bk.prep||bk.old?"":bk.t.slice(-1);
       out+="\n"+(bk.prep?"Shoulder-blade prep — "+bk.note:bk.t+" — "+bk.note);
       bk.items.forEach(function(it,ii){var lab=letter?letter+(ii+1)+". ":"  · ";
@@ -1690,6 +1722,8 @@ function triCopyText(what){var n=S.tweek,tn="t"+n,w=TRI_WEEKS[n-1],base={A:"lift
         else{var B=bigW(it),lg2=setsOf(TBLOCK+n+":"+it.k);
           out+="\n"+lab+it.name+" — "+liftSpec(it).replace(/ @ \d+%/,"")+(B?" @ "+fmt(B)+" kg":"")+(lg2.length?" (done: "+lg2.join(", ")+")":"");}});});
     return out;}
+  if(n===WRIST_WEEK&&WRIST_SESS[what]){var ws=WRIST_SESS[what];
+    return head({runq:"Walk-run",xswim:"Walk + knee checks",xbrick:"Long walk"}[what],{runq:tday(n,"runq"),xswim:TD.swimB,xbrick:TD.brick}[what])+"\n"+ws.t+" "+ws.u+" · "+ws.s+"\n"+ws.st.map(function(x,k){return (k+1)+". "+x;}).join("\n")+"\nTotal: "+ws.tot;}
   if(what==="trail")return head("Trail run",TD.brick)+"\n"+trailSess(n).t+" min · "+trailSess(n).s+"\n"+trailSess(n).st.map(function(x,k){return (k+1)+". "+x;}).join("\n");
   if(what==="mob"){var mi=mobItems(),sec="",out2=head("Rehab & stability",triMobDay(n));
     mi.forEach(function(x,k){if(x.m[0]!==sec){sec=x.m[0];out2+="\n"+sec+":";}out2+="\n"+(k+1)+". "+x.m[1]+" — "+x.m[2]+(x.m[6]?" (only after it's been assessed)":"");});return out2;}
@@ -1744,11 +1778,12 @@ function renderTri(){
   // cards in the order of the days they now sit on
   var wq=triWE(n,"runq"),ws=triWE(n,"swimB"),wr=triWE(n,"brick"),wl=triWE(n,"long");
   var cards=[[TD.lift,triLiftHTML("A")],
-    [tday(n,"runq"),wq.runq.ride?triCard("ride",tday(n,"runq"),"Ride",wq.runq,"km"):triRunCard("runq",tday(n,"runq"),wq)],
+    [tday(n,"runq"),n===WRIST_WEEK?triRunCard("runq",tday(n,"runq"),WRIST_SESS):wq.runq.ride?triCard("ride",tday(n,"runq"),"Ride",wq.runq,"km"):triRunCard("runq",tday(n,"runq"),wq)],
     [tday(n,"bike"),triWedHTML()],
-    [TD.swimB,triCard("swimB",TD.swimB,ws.swimB.open?"Swim · open water":"Swim",ws.swimB,"m","key")]];
+    [TD.swimB,n===WRIST_WEEK?triCard("xswim",TD.swimB,"Walk + knee checks",WRIST_SESS.xswim,"km"):triCard("swimB",TD.swimB,ws.swimB.open?"Swim · open water":"Swim",ws.swimB,"m","key")]];
   if(!last)cards.push([TD.lift2,triLiftHTML("B")]);
-  if(wr.brick&&!last){var satSel='<div class="frisel"><span class="hint">'+dispDay(tn,TD.brick)+' · your choice</span>'+
+  if(n===WRIST_WEEK)cards.push([TD.brick,triCard("xbrick",TD.brick,"Long walk",WRIST_SESS.xbrick,"km")]);
+  else if(wr.brick&&!last){var satSel='<div class="frisel"><span class="hint">'+dispDay(tn,TD.brick)+' · your choice</span>'+
       '<button class="arrbtn'+(triSat(n)!=="trail"?' on':'')+'" data-sat="ride">'+esc(wr.brick.title||"Long ride + run")+'</button>'+
       '<button class="arrbtn'+(triSat(n)==="trail"?' on':'')+'" data-sat="trail">Trail run</button></div>';
     cards.push([TD.brick,satSel+(triSat(n)==="trail"?triCard("trail",TD.brick,"Trail run",trailSess(n),"km","",'<p><b>Knee:</b> '+esc(KNEE_RULES[1])+'</p>'):brickHTML(wr))]);}
@@ -1790,7 +1825,7 @@ function renderTri(){
     '<h4>The knee comes first</h4>'+
     '<p>Weeks 1–4 have no running at all. Cycling and swimming keep your aerobic fitness while the knee settles: studies of injured and detrained athletes show cross-training holds most of it for a month or more. The gym days work the quads and hips, which is what the research on knee pain supports, with single-leg balance in every warm-up. Running only comes back once you pass the return-to-run checks, and then as walk-run every other day, because that is how most return-to-run programmes rebuild load safely. A knee that gives way still needs a physio or sports doctor to find out why; their advice beats this plan wherever they differ.</p>'+
     '<h4>Two gym days</h4>'+
-    '<p>Built on Sebastian Oreb\'s principles: heavy compound lifts for low reps and accessories for higher reps; pulling to match pushing (bench with pull-ups, press with pulldowns); and light, high-rep warm-up sets before the heavy work. The squat follows the knee: a box squat in weeks 1–4, then the heel-elevated "cyclist" squat Oreb uses, and the back squat only once the knee has been solid for a month. Hinges like the Romanian deadlift barely load the knee, so they build from week 1. December and January are the off-season, when strength can build; from week 9 the lifts get heavier for fewer reps. The main lifts are always 3 sets: lighter weeks cut the weight, not the sets. Heavy strength work improves running and cycling economy in endurance athletes. The accessories mix commercial-gym machines (leg press, leg curl, leg extension, pulldown, calf raise, cables) with free weights and bodyweight. Because strains are your injury pattern, the leg curl lowered slowly stands in for Nordic curls, and the Copenhagen plank stays for the groin; both have strong trial evidence against those injuries.</p>'+
+    '<p>Built on Sebastian Oreb\'s principles: heavy compound lifts for low reps and accessories for higher reps; pulling to match pushing (bench with pull-ups, press with pulldowns); and light, high-rep warm-up sets before the heavy work. The squat follows the knee: a box squat in weeks 1–4, then proper back squats from week 5, light for the first four weeks and heavier from week 9. Hinges like the Romanian deadlift barely load the knee, so they build from week 1. December and January are the off-season, when strength can build; from week 9 the lifts get heavier for fewer reps. The main lifts are always 3 sets: lighter weeks cut the weight, not the sets. Heavy strength work improves running and cycling economy in endurance athletes. The accessories mix commercial-gym machines (leg press, leg curl, leg extension, pulldown, calf raise, cables) with free weights and bodyweight. Because strains are your injury pattern, the leg curl lowered slowly stands in for Nordic curls, and the Copenhagen plank stays for the groin; both have strong trial evidence against those injuries.</p>'+
     '<h4>Supersets and shoulder-blade prep</h4>'+
     '<p>Each gym day is built as supersets and trisets, so it fits in an hour: pairs that don\'t compete (a heavy lift with core, a pull with legs, biceps with triceps), done back to back with a rest after each pair. Studies of paired sets like this show the same work gets done in roughly half the time. Every session starts with a short <span class="a">shoulder-blade prep</span> before any pressing or pulling: band pull-aparts or face pulls, wall slides or Y-raises, and chin tucks. They wake up the lower trapezius, serratus and deep neck muscles, so the upper trapezius and levator scapulae, which run up into the right side of your neck, don\'t take over on presses and pulldowns. If the neck or a headache flares, keep that day\'s pressing and pulling lighter, and have a physio look at it.</p>'+
     '<h4>Arms</h4>'+
